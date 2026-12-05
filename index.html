@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das ist nicht mein Server</title>
+<style>
+:root{
+  --bg:#070b10; --panel:#0e151d; --panel2:#121c26; --line:#1f2d3a; --text:#d7e3ee; --dim:#8aa0b3;
+  --green:#3dff8f; --amber:#ffb020; --red:#ff4d5e; --cyan:#3bd6ff; --violet:#b48cff;
+  --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "DejaVu Sans Mono", "Liberation Mono", Menlo, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "DejaVu Sans", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px}
+body{background:
+  radial-gradient(1200px 600px at 20% -10%, #0d2a2244, transparent 60%),
+  radial-gradient(900px 500px at 110% 110%, #1b123344, transparent 60%),
+  repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 3px), var(--bg)}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+.screen{min-height:100vh}
+.mono{font-family:var(--mono)}
+kbd{font-family:var(--mono);font-size:.8em;border:1px solid #ffffff40;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#0006}
+a{color:var(--cyan)}
+
+/* ---------- Allgemeine Panels / Buttons ---------- */
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 16px;border-radius:10px;font-size:15px;font-weight:600;transition:transform .08s, background .15s}
+.btn:hover{background:#18252f}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#1f6f49,#145236);border-color:#2fbf75;color:#eafff3}
+.btn.danger{background:linear-gradient(180deg,#7a2430,#561821);border-color:#ff4d5e;color:#ffecee}
+.btn.ghost{background:transparent}
+.btn.small{padding:6px 10px;font-size:13px;border-radius:8px}
+.term{font-family:var(--mono);color:var(--green);text-shadow:0 0 8px #3dff8f55}
+
+/* ---------- Start ---------- */
+.center-wrap{max-width:980px;margin:0 auto;padding:32px 20px}
+.logo{font-family:var(--mono);font-size:clamp(26px,5vw,48px);font-weight:800;letter-spacing:-1px;margin:8px 0 2px;color:#e8fff2;text-shadow:0 0 18px #3dff8f66}
+.logo .no{color:var(--red);text-shadow:0 0 18px #ff4d5e88}
+.sub{color:var(--dim);margin:0 0 24px}
+.cardbox{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 40px #0008}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+label.lbl{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+input.name{width:100%;padding:12px 14px;font-size:18px;border-radius:10px;border:1px solid #2a3b4b;background:#05090d;color:var(--text);font-family:var(--mono)}
+input.name:focus{outline:2px solid var(--green);outline-offset:1px}
+.hs{width:100%;border-collapse:collapse;font-size:14px}
+.hs td,.hs th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+.hs th{color:var(--dim);font-weight:500}
+.boot{font-family:var(--mono);font-size:13px;color:#6fbf93;white-space:pre-line;line-height:1.5;margin-bottom:14px}
+.teacher{margin-top:12px;font-size:13px;color:var(--amber);border:1px dashed #ffb02066;border-radius:10px;padding:8px 12px}
+.ctrls li{margin:4px 0}
+
+/* ---------- Intro ---------- */
+.intro h2{font-family:var(--mono);color:var(--green);margin:0 0 6px;font-size:26px}
+.intro .tag{display:inline-block;font-family:var(--mono);font-size:12px;color:#081008;background:var(--green);padding:2px 8px;border-radius:6px;margin-bottom:8px}
+.intro p{line-height:1.55}
+.ex{display:grid;gap:8px;margin:14px 0}
+.ex .row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#05090d;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-family:var(--mono);font-size:14px}
+.ex .ok{color:var(--green);font-weight:800}
+.ex .bad{color:var(--red);font-weight:800}
+.ex .why{grid-column:1/-1;font-family:var(--sans);color:var(--dim);font-size:13px}
+.tools-unlocked{color:var(--amber);font-size:14px}
+
+/* ---------- Spiel ---------- */
+#scr-game{display:grid;grid-template-rows:auto 1fr auto auto;height:100vh;min-height:0}
+.topbar{display:flex;align-items:center;gap:14px;padding:8px 14px;background:#060a0e;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.topbar .t{font-family:var(--mono);font-weight:800;color:#e8fff2;white-space:nowrap}
+.topbar .t .no{color:var(--red)}
+@media (max-width:1500px){.topbar .t{display:none}}
+.pill{font-family:var(--mono);font-size:14px;background:var(--panel2);border:1px solid var(--line);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.pill b{color:#fff}
+.pill.timer b{color:var(--green)}
+#hud-date small{color:var(--dim);font-size:11px}
+.pill.timer.warn b{color:var(--amber)}
+.pill.timer.crit b{color:var(--red);animation:blink 1s steps(2) infinite}
+.leaks span{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #ff4d5e88;margin-left:3px;vertical-align:-1px}
+.leaks span.on{background:var(--red);box-shadow:0 0 8px var(--red)}
+.spacer{flex:1}
+@keyframes blink{50%{opacity:.35}}
+
+.gm{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+.stage{overflow:auto;padding:12px 14px;min-height:0}
+.side{border-left:1px solid var(--line);background:#0a1016;display:flex;flex-direction:column;min-height:0}
+@media (max-width:980px){
+  #scr-game{height:auto;min-height:100vh}
+  .gm{grid-template-columns:1fr}
+  .side{border-left:0;border-top:1px solid var(--line)}
+  .side .panel{max-height:none}
+}
+
+/* Tür / Besucher */
+.door{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:start;background:linear-gradient(180deg,#0f1a22,#0b1218);border:1px solid var(--line);border-radius:16px;padding:12px;position:relative;overflow:hidden}
+.door::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff05 0 2px,transparent 2px 22px);pointer-events:none}
+.visitor{position:relative;width:130px;height:150px}
+.visitor svg{width:130px;height:150px;filter:drop-shadow(0 8px 14px #000a)}
+.visitor.enter{animation:enter .45s ease-out}
+.visitor.leave-ok{animation:leaveOk .6s ease-in forwards}
+.visitor.leave-no{animation:leaveNo .6s ease-in forwards}
+@keyframes enter{from{transform:translateX(120px);opacity:0}to{transform:none;opacity:1}}
+@keyframes leaveOk{to{transform:translateX(-160px) scale(.8);opacity:0}}
+@keyframes leaveNo{0%{transform:none}20%{transform:translateX(-8px) rotate(-4deg)}40%{transform:translateX(8px) rotate(4deg)}100%{transform:translateY(120px) rotate(20deg);opacity:0}}
+.bot .eyes{animation:eyes 4s infinite;transform-origin:60px 49px}
+@keyframes eyes{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.bot .ant{animation:blink 1.2s steps(2) infinite}
+.turbo-badge{position:absolute;top:0;left:0;background:var(--amber);color:#1a1000;font-weight:900;font-family:var(--mono);font-size:12px;padding:2px 6px;border-radius:6px;transform:rotate(-8deg);box-shadow:0 0 12px #ffb020aa}
+.dright{min-width:0;display:flex;flex-direction:column;gap:10px}
+.addr{display:flex;align-items:center;gap:8px;background:#05090d;border:1px solid #2a3b4b;border-radius:999px;padding:7px 8px 7px 14px;font-family:var(--mono);font-size:16px;min-width:0}
+.addr .lock{font-size:15px}
+.addr .url{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.addr .url .host{color:#fff;font-weight:700}
+.addr .url .proto,.addr .url .path{color:var(--dim)}
+.addr .lbl{font-family:var(--sans);font-size:11px;color:var(--dim);white-space:nowrap}
+.lupe{border:1px solid #ffb02088;background:#2a1d05;color:var(--amber);border-radius:999px;padding:5px 10px;font-size:13px;white-space:nowrap}
+.lupe.on{background:var(--amber);color:#1a1000}
+.speech{position:relative;background:#f4f1e8;color:#1b1b1b;border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.35;max-width:640px;box-shadow:0 6px 18px #0007}
+.speech::before{content:"";position:absolute;left:-10px;top:14px;border:10px solid transparent;border-right-color:#f4f1e8;border-left:0}
+.speech .who{display:block;font-size:11px;color:#6b6b6b;margin-bottom:2px;font-family:var(--sans)}
+.speech .note{display:block;font-size:11px;color:#8b8b8b;margin-top:4px;font-style:italic}
+.patience{height:6px;background:#ffffff14;border-radius:4px;overflow:hidden}
+.patience i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#9dffc6);transition:width .1s linear}
+.patience.low i{background:linear-gradient(90deg,var(--red),var(--amber))}
+.plabel{font-size:11px;color:var(--dim);display:flex;justify-content:space-between}
+
+/* Zertifikate */
+.cards{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;align-items:flex-start}
+.cert{flex:1 1 360px;max-width:520px;min-width:300px;background:#f6f3ea;color:#16181b;border-radius:14px;overflow:hidden;box-shadow:0 10px 26px #000a, inset 0 0 0 1px #0000001a;position:relative}
+.cert-head{display:flex;align-items:center;gap:10px;padding:9px 12px;color:#fff;background:linear-gradient(90deg,#0f6b5c,#16907a)}
+.cert.inter .cert-head{background:linear-gradient(90deg,#4b2d86,#6c45b8)}
+.cert-head .chip{width:34px;height:26px;border-radius:5px;background:linear-gradient(135deg,#f6d77a,#b8913a);box-shadow:inset 0 0 0 1px #0004;flex:none;position:relative}
+.cert-head .chip::after{content:"";position:absolute;inset:6px 4px;border:1px solid #0003;border-radius:2px}
+.cert-head .ct{font-weight:800;letter-spacing:.5px;font-size:13px}
+.cert-head .cs{font-size:11px;opacity:.85}
+.cert-head .holo{margin-left:auto;width:42px;height:42px;border-radius:50%;background:conic-gradient(#ff7ac6,#7af0ff,#b6ff7a,#ffe27a,#ff7ac6);opacity:.55;filter:blur(.3px);flex:none}
+.cert dl{display:grid;grid-template-columns:150px minmax(0,1fr);margin:0;padding:6px 12px 10px;row-gap:0}
+.cert dt{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#5d6670;padding:7px 0 5px;border-bottom:1px dashed #00000018;align-self:stretch}
+.cert dd{margin:0;font-family:var(--mono);font-size:15px;font-weight:600;padding:5px 0;border-bottom:1px dashed #00000018;overflow-wrap:anywhere;color:#111}
+.cert dd.hex{font-size:14px;letter-spacing:.3px}
+.cert .san{display:inline-block;background:#e6e0cf;border-radius:6px;padding:1px 6px;margin:1px 4px 2px 0}
+.cert .puny{display:block;font-size:12px;color:#b25e00;background:#fff1d6;border-radius:4px;padding:0 4px;margin-top:2px}
+.cert.mini{min-width:260px;flex-basis:300px;font-size:12px}
+.cert.mini dl{grid-template-columns:120px minmax(0,1fr)}
+.cert.mini dd{font-size:12.5px}
+.cert.mini dt{font-size:10px}
+.nocert{flex:1 1 300px;max-width:520px;min-height:200px;border:2px dashed #ff4d5e88;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#ff9aa4;text-align:center;padding:20px;background:#1a0b0f}
+.nocert b{font-size:18px;color:var(--red)}
+.jpg{flex:0 1 380px;background:#222;border-radius:10px;padding:10px 10px 6px;box-shadow:0 10px 26px #000a;transform:rotate(-2.5deg)}
+.jpg .img{height:220px;border-radius:4px;background:
+  linear-gradient(115deg,#0002 10%,transparent 40%),
+  repeating-linear-gradient(0deg,#e9e1c9 0 18px,#e3dac0 18px 19px);position:relative;overflow:hidden;filter:blur(.4px) saturate(1.2)}
+.jpg .img .t1{position:absolute;top:18px;left:0;right:0;text-align:center;font:900 26px/1 "Comic Sans MS","Comic Neue",cursive,var(--sans);color:#c21d1d;transform:rotate(-4deg)}
+.jpg .img .t2{position:absolute;top:66px;left:20px;right:20px;font:600 15px/1.5 "Comic Sans MS",cursive,var(--sans);color:#2a3c9c}
+.jpg .img .stamp{position:absolute;bottom:14px;right:18px;width:80px;height:80px;border:4px solid #1a7f2e;border-radius:50%;color:#1a7f2e;font:900 16px/80px var(--sans);text-align:center;transform:rotate(-18deg)}
+.jpg .cap{color:#ccc;font-family:var(--mono);font-size:12px;padding-top:6px;display:flex;justify-content:space-between}
+
+/* Seitenleiste */
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--dim);padding:10px 4px;font-size:13px;font-weight:600}
+.tabs button.act{color:#fff;border-bottom-color:var(--green);background:#ffffff06}
+.tabs button[disabled]{opacity:.4;cursor:not-allowed}
+.tabs button .k{display:block;font-family:var(--mono);font-size:10px;opacity:.7}
+.panel{padding:12px 14px;overflow:auto;flex:1;min-height:0;font-size:14px;line-height:1.45}
+.panel h3{margin:4px 0 8px;font-size:14px;font-family:var(--mono);color:var(--green)}
+.rule{border-left:3px solid #2a3b4b;padding:4px 0 6px 10px;margin:0 0 10px}
+.rule.new{border-left-color:var(--green);background:#3dff8f0a}
+.rule b{color:#fff}
+.rule .d{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.rule code,.panel code{font-family:var(--mono);background:#ffffff10;padding:0 4px;border-radius:4px}
+.today{font-family:var(--mono);background:#05090d;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.today .big{font-size:26px;color:#fff;font-weight:800}
+.today .tm{font-size:20px;color:var(--green)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:10px;font-family:var(--mono);font-size:12px;text-align:center}
+.cal div{padding:4px 0;border-radius:5px;background:#ffffff08}
+.cal .h{background:transparent;color:var(--dim)}
+.cal .x{background:transparent}
+.cal .td{background:var(--green);color:#041;font-weight:800}
+.cal .lp{outline:1px solid var(--amber)}
+.ts{list-style:none;padding:0;margin:0}
+.ts li{background:#05090d;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:7px}
+.ts li .n{font-weight:700;color:#fff}
+.ts li .id{font-family:var(--mono);font-size:13.5px;color:var(--cyan);letter-spacing:.3px}
+.ts li.rm{opacity:.75;border-color:#ff4d5e66;background:#1a0b0f}
+.ts li.rm .n,.ts li.rm .id{text-decoration:line-through;color:#ff9aa4}
+.badge{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;margin-left:6px;vertical-align:1px;font-family:var(--mono)}
+.badge.new{background:var(--green);color:#041}
+.badge.rm{background:var(--red);color:#fff}
+.badge.firm{background:var(--violet);color:#160b2b}
+.crl{list-style:none;padding:0;margin:0;font-family:var(--mono);font-size:14.5px}
+.crl li{padding:5px 8px;border-bottom:1px dashed var(--line);letter-spacing:.3px}
+.crl li.nw{color:var(--green)}
+.locked{color:var(--dim);text-align:center;padding:30px 10px}
+
+/* Aktionen */
+.actions{display:flex;gap:12px;padding:10px 14px;border-top:1px solid var(--line);background:#060a0e;align-items:center;flex-wrap:wrap;position:relative}
+.actions .btn{font-size:17px;padding:12px 22px;min-width:170px}
+.actions .hint{color:var(--dim);font-size:12px}
+.reasons{position:absolute;left:12px;right:12px;bottom:calc(100% + 6px);background:#0e151d;border:1px solid #ff4d5e88;border-radius:14px;padding:12px;box-shadow:0 -10px 40px #000c;z-index:20}
+.reasons h4{margin:0 0 8px;color:#ffb3ba;font-size:14px}
+.reasons .rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:700px){.reasons .rg{grid-template-columns:1fr 1fr}}
+.reasons button{text-align:left;background:#1a0b0f;border:1px solid #ff4d5e55;color:#ffe3e6;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
+.reasons button:hover{background:#2a1117}
+.reasons button kbd{margin-right:6px}
+
+/* Ticker */
+.ticker{display:flex;align-items:center;background:#030507;border-top:1px solid var(--line);height:34px;overflow:hidden;font-family:var(--mono);font-size:14px}
+.ticker .tl{flex:none;background:var(--amber);color:#1a1000;font-weight:900;padding:0 10px;height:100%;display:flex;align-items:center;font-size:12px;letter-spacing:1px}
+.ticker .tw{flex:1;overflow:hidden;position:relative;height:100%}
+.ticker .tm{position:absolute;white-space:nowrap;top:7px;left:100%;color:#cfe6d8}
+.ticker .tm.run{animation:tick var(--dur,16s) linear forwards}
+.ticker .tm.alert{color:#ff8a95;font-weight:700}
+.ticker .tm.warn{color:var(--amber)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(calc(-100% - 100vw))}}
+
+/* Overlay + Toast */
+.overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.ovbox{max-width:560px;width:100%;background:linear-gradient(180deg,#121c26,#0b1218);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 20px 60px #000}
+.ovbox h3{margin:0 0 10px;font-size:22px}
+.ovbox p{line-height:1.55;font-size:16px}
+.ovbox.call{border-color:var(--violet)}
+.ovbox.alert{border-color:var(--red)}
+.ovbox .ring{font-size:42px;display:inline-block;animation:ring .5s infinite}
+@keyframes ring{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:60;pointer-events:none;max-width:min(680px,92vw)}
+.toast{padding:12px 18px;border-radius:14px;font-weight:700;font-size:16px;box-shadow:0 10px 30px #000c;animation:toastIn .2s ease-out;border:1px solid}
+.toast small{display:block;font-weight:500;font-size:13px;opacity:.9;margin-top:3px}
+.toast.ok{background:#0f2a1d;border-color:var(--green);color:#c9ffe0}
+.toast.half{background:#2a2108;border-color:var(--amber);color:#ffe6b0}
+.toast.bad{background:#2a0d12;border-color:var(--red);color:#ffd0d5}
+@keyframes toastIn{from{transform:translateY(-10px);opacity:0}}
+.flash{animation:flash .5s}
+@keyframes flash{0%{box-shadow:inset 0 0 0 9999px #ff4d5e55}100%{box-shadow:none}}
+
+/* Auswertung / Ende */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.stat{background:#05090d;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .v{font-family:var(--mono);font-size:24px;font-weight:800;color:#fff}
+.stat .l{font-size:12px;color:var(--dim)}
+.verdict{font-family:var(--mono);font-size:22px;font-weight:800;padding:10px 14px;border-radius:12px;display:inline-block}
+.verdict.win{background:#0f2a1d;color:var(--green);border:1px solid var(--green)}
+.verdict.lose{background:#2a0d12;color:var(--red);border:1px solid var(--red)}
+.mist{background:#0a1016;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:12px 14px;margin:10px 0}
+.mist.half{border-left-color:var(--amber)}
+.mist.tk{border-left-color:var(--cyan)}
+.mist h4{margin:0 0 6px;font-family:var(--mono);font-size:15px}
+.mist .dec{font-size:14px;color:var(--dim)}
+.mist ul{margin:6px 0;padding-left:20px}
+.mist li{margin:3px 0}
+.mist details{margin-top:6px}
+.mist summary{cursor:pointer;color:var(--cyan);font-size:13px}
+.lesson{background:#1b1430;border:1px solid var(--violet);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:14px}
+.cattable{width:100%;border-collapse:collapse;font-size:15px}
+.cattable th,.cattable td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.cattable th{color:var(--dim);font-weight:500;font-size:13px}
+.bar{height:10px;border-radius:5px;background:#ffffff12;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--cyan))}
+.cert-diploma{border:2px solid #3dff8f55;border-radius:18px;padding:24px;background:linear-gradient(180deg,#0f1a22,#0a1016);position:relative}
+.cert-diploma .nm{font-family:var(--mono);font-size:30px;color:#fff;font-weight:800}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.muted{color:var(--dim)}
+</style>
+</head>
+<body>
+<!-- ======================= START ======================= -->
+<section id="scr-start" class="screen">
+  <div class="center-wrap">
+    <div class="boot" id="boot"></div>
+    <div class="logo">Das ist <span class="no">nicht</span> mein Server</div>
+    <p class="sub">Nachtschicht an der TLS-Tür. Sie sind der Browser. Jede Webseite will rein – aber nicht jede ist, wer sie zu sein behauptet.</p>
+    <div class="grid2">
+      <div class="cardbox">
+        <label class="lbl" for="inp-name">Ihr Name (für das Dienstzeugnis)</label>
+        <input id="inp-name" class="name" maxlength="40" autocomplete="off" placeholder="z. B. Alex M.">
+        <div class="btnrow">
+          <button class="btn primary" id="btn-start">▶ Schicht beginnen</button>
+          <button class="btn ghost" id="btn-mute1" aria-label="Ton an/aus">🔊 Ton an</button>
+        </div>
+        <h3 style="margin:18px 0 6px;font-size:15px">So funktioniert's</h3>
+        <ul class="ctrls">
+          <li>Webseiten klopfen an und zeigen ihr Zertifikat (Ausweiskarte) – prüfen Sie es nach den Regeln im <b>Handbuch</b>.</li>
+          <li><kbd>A</kbd> Annehmen · <kbd>R</kbd> Ablehnen → Grund wählen mit <kbd>1</kbd>–<kbd>6</kbd> · <kbd>Esc</kbd> zurück</li>
+          <li><kbd>P</kbd> Punycode-Lupe · <kbd>H</kbd> <kbd>D</kbd> <kbd>T</kbd> <kbd>S</kbd> Werkzeuge · <kbd>M</kbd> Ton</li>
+          <li>Gültiges Zertifikat abgelehnt = <b>Support-Ticket</b> (−75). Fälschung angenommen = <b>Datenleck</b> (−200). Ab 3 Datenlecks ist der Tag verloren.</li>
+          <li>Die Schicht spielt im Februar/März 2028 – es zählt immer das <b>Spieldatum</b> im Spiel, nicht das echte Datum.</li>
+          <li>Richtig abgelehnt, aber falscher Grund: nur Teilpunkte. Verstehen schlägt Raten.</li>
+        </ul>
+        <div class="teacher hidden" id="teacher-info"></div>
+      </div>
+      <div class="cardbox">
+        <h3 style="margin:0 0 8px;font-size:15px">🏆 Bestenliste (dieses Gerät)</h3>
+        <div id="hs-list" class="muted">Noch keine Einträge.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= INTRO ======================= -->
+<section id="scr-intro" class="screen hidden">
+  <div class="center-wrap intro">
+    <div class="cardbox" id="intro-box"></div>
+  </div>
+</section>
+
+<!-- ======================= SPIEL ======================= -->
+<section id="scr-game" class="screen hidden">
+  <header class="topbar">
+    <span class="t">Das ist <span class="no">nicht</span> mein Server</span>
+    <span class="pill" id="hud-day">Tag 1</span>
+    <span class="pill" id="hud-date" title="Im Spiel gilt dieses Datum – nicht das echte Datum">📅 <b></b> <small id="hud-date-hint"></small></span>
+    <span class="pill timer" id="hud-timer">⏱ <b>3:00</b></span>
+    <span class="pill">Heute <b id="hud-score">0</b></span>
+    <span class="pill">Gesamt <b id="hud-total">0</b></span>
+    <span class="pill leaks" title="Datenlecks (ab 3 ist der Tag verloren)">💥 Lecks <span></span><span></span><span></span></span>
+    <span class="pill">🎫 <b id="hud-tickets">0</b></span>
+    <span class="spacer"></span>
+    <button class="btn small ghost" id="btn-mute2" aria-label="Ton an/aus">🔊</button>
+    <button class="btn small ghost" id="btn-quit">Schicht beenden</button>
+  </header>
+  <main class="gm">
+    <div class="stage">
+      <div class="door" id="door">
+        <div class="visitor" id="visitor"></div>
+        <div class="dright">
+          <div class="addr" title="Diese Adresse hat der User eingegeben">
+            <span class="lock" id="addr-lock">⏳</span>
+            <span class="url" id="addr-url"></span>
+            <span class="lbl">eingegeben</span>
+            <button class="lupe" id="btn-puny" title="Punycode anzeigen (P)">🔍 Punycode</button>
+          </div>
+          <div class="speech" id="speech"></div>
+          <div>
+            <div class="plabel"><span>Geduld der Webseite</span><span id="pat-txt"></span></div>
+            <div class="patience" id="patience"><i></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+    <aside class="side">
+      <div class="tabs" id="tabs">
+        <button data-tab="hb">📖 Handbuch<span class="k">H</span></button>
+        <button data-tab="dt">📅 Datum<span class="k">D</span></button>
+        <button data-tab="ts">🏛 Trust Store<span class="k">T</span></button>
+        <button data-tab="crl">⛔ Sperrliste<span class="k">S</span></button>
+      </div>
+      <div class="panel" id="panel"></div>
+    </aside>
+  </main>
+  <div class="actions">
+    <button class="btn primary" id="btn-acc"><kbd>A</kbd> Annehmen ✔</button>
+    <button class="btn danger" id="btn-rej"><kbd>R</kbd> Ablehnen ✖</button>
+    <span class="hint">Die Sprechblase ist nie ein Prüfkriterium. Fakten statt Gefühle.</span>
+    <div class="reasons hidden" id="reasons">
+      <h4>Warum ablehnen? Grund wählen:</h4>
+      <div class="rg" id="reason-btns"></div>
+      <div style="margin-top:8px"><button class="btn small ghost" id="btn-cancel"><kbd>Esc</kbd> zurück</button></div>
+    </div>
+  </div>
+  <div class="ticker"><span class="tl">TICKER</span><div class="tw"><span class="tm" id="ticker"></span></div></div>
+</section>
+
+<!-- ======================= AUSWERTUNG ======================= -->
+<section id="scr-eval" class="screen hidden">
+  <div class="center-wrap" id="eval-box"></div>
+</section>
+
+<!-- ======================= ENDE ======================= -->
+<section id="scr-end" class="screen hidden">
+  <div class="center-wrap" id="end-box"></div>
+</section>
+
+<div class="overlay hidden" id="overlay"><div class="ovbox" id="ovbox"></div></div>
+<div id="toast"></div>
+
+<script id="core">
+(function (G) {
+'use strict';
+/* ===================== Grundlagen ===================== */
+const MIN = 60000, HOUR = 3600000, DAY = 86400000;
+const CATS = ['name', 'date', 'chain', 'issuer', 'revoked', 'eku'];
+const REASON_ORDER = ['name', 'date', 'issuer', 'chain', 'revoked', 'eku'];
+const CAT_LABEL = {
+  name: 'Name passt nicht', date: 'Abgelaufen / noch nicht gültig', issuer: 'Aussteller nicht vertrauenswürdig',
+  chain: 'Kette fehlerhaft', revoked: 'Gesperrt', eku: 'Falscher Verwendungszweck'
+};
+const RULE_DAY = { name: 1, date: 2, chain: 3, issuer: 3, revoked: 4, eku: 5 };
+const NEWEST = { 1: ['name'], 2: ['date'], 3: ['chain', 'issuer'], 4: ['revoked'], 5: ['eku'], 6: CATS };
+const EKU_SERVER = 'Serverauthentifizierung', EKU_CLIENT = 'Clientauthentifizierung', EKU_CA = 'Zertifikate signieren (CA)';
+const BAD_EKUS = [[EKU_CLIENT], ['Codesignatur'], ['E-Mail-Schutz (S/MIME)'], [EKU_CLIENT, 'E-Mail-Schutz (S/MIME)'], ['Codesignatur', 'Zeitstempel']];
+
+function hashSeed() {
+  let h = 2166136261 >>> 0; const s = Array.prototype.join.call(arguments, '|');
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function makeRng(seed) {
+  let a = seed >>> 0;
+  const next = function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const R = {
+    next,
+    int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)),
+    pick: arr => arr[Math.floor(next() * arr.length)],
+    chance: p => next() < p,
+    shuffle: arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; },
+    weighted: obj => { const ks = Object.keys(obj); let tot = 0; ks.forEach(k => tot += obj[k]); let r = next() * tot; for (const k of ks) { r -= obj[k]; if (r < 0) return k; } return ks[ks.length - 1]; }
+  };
+  return R;
+}
+
+/* ===================== Datum ===================== */
+const DAY_DATE = { 1: [2028, 1, 28], 2: [2028, 1, 29], 3: [2028, 2, 1], 4: [2028, 2, 2], 5: [2028, 2, 3], 6: [2028, 2, 4] };
+const NOW_MIN = 14 * 60 + 37; // Spielzeit 14:37
+const LEAP = Date.UTC(2028, 1, 29);
+const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+function dayStart(day) { const d = DAY_DATE[day]; return Date.UTC(d[0], d[1], d[2]); }
+function dayNow(day) { return dayStart(day) + NOW_MIN * MIN; }
+function pad(n) { return String(n).padStart(2, '0'); }
+function fmtDate(ms, style) {
+  const d = new Date(ms);
+  const Y = d.getUTCFullYear(), M = pad(d.getUTCMonth() + 1), D = pad(d.getUTCDate()), h = pad(d.getUTCHours()), mi = pad(d.getUTCMinutes());
+  return style === 'iso' ? Y + '-' + M + '-' + D + ' ' + h + ':' + mi : D + '.' + M + '.' + Y + ' ' + h + ':' + mi;
+}
+function fmtTime(ms) { const d = new Date(ms); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
+function roundMin(x) { return Math.floor(x / MIN) * MIN; }
+
+/* ===================== Hex ===================== */
+const HEXC = '0123456789ABCDEF';
+const LOOKALIKE = { '8': 'B', 'B': '8', '0': 'D', 'D': '0', '1': '7', '7': '1', 'E': 'F', 'F': 'E', '3': '8', '6': '5', '5': '6', 'C': '0', '2': '7', '9': '0', 'A': '4', '4': 'A' };
+function randHex(rng, bytes) { bytes = bytes || 8; const a = []; for (let i = 0; i < bytes; i++) a.push(HEXC[rng.int(0, 15)] + HEXC[rng.int(0, 15)]); return a.join(':'); }
+function mutateHex(rng, id, n) {
+  const ch = id.split(''); const pos = [];
+  ch.forEach((c, i) => { if (c !== ':') pos.push(i); });
+  rng.shuffle(pos).slice(0, n).forEach(p => {
+    let c = rng.chance(0.6) ? LOOKALIKE[ch[p]] : null;
+    while (!c || c === ch[p]) c = HEXC[rng.int(0, 15)];
+    ch[p] = c;
+  });
+  return ch.join('');
+}
+function hexDiff(a, b) { if (a.length !== b.length) return 99; let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d; }
+
+/* ===================== Punycode (RFC 3492) ===================== */
+function punyEncode(input) {
+  const base = 36, tMin = 1, tMax = 26, skew = 38, damp = 700;
+  const cps = Array.from(input).map(c => c.codePointAt(0));
+  let n = 128, delta = 0, bias = 72;
+  const out = cps.filter(c => c < 128).map(c => String.fromCharCode(c));
+  let h = out.length; const b = h; if (b > 0) out.push('-');
+  const adapt = (d, num, first) => { d = first ? Math.floor(d / damp) : d >> 1; d += Math.floor(d / num); let k = 0; while (d > ((base - tMin) * tMax) >> 1) { d = Math.floor(d / (base - tMin)); k += base; } return k + Math.floor((base - tMin + 1) * d / (d + skew)); };
+  const digit = d => String.fromCharCode(d + 22 + 75 * (d < 26));
+  while (h < cps.length) {
+    let m = Infinity; for (const c of cps) if (c >= n && c < m) m = c;
+    delta += (m - n) * (h + 1); n = m;
+    for (const c of cps) {
+      if (c < n) delta++;
+      if (c === n) {
+        let q = delta;
+        for (let k = base; ; k += base) { const t = k <= bias ? tMin : (k >= bias + tMax ? tMax : k - bias); if (q < t) break; out.push(digit(t + (q - t) % (base - t))); q = Math.floor((q - t) / (base - t)); }
+        out.push(digit(q)); bias = adapt(delta, h + 1, h === b); delta = 0; h++;
+      }
+    }
+    delta++; n++;
+  }
+  return out.join('');
+}
+function isAscii(s) { return /^[\x00-\x7f]*$/.test(s); }
+function toAscii(host) { return host.split('.').map(l => isAscii(l) ? l : 'xn--' + punyEncode(l.toLowerCase())).join('.'); }
+
+/* ===================== Datenpools ===================== */
+const SCHOOL = 'bsevita.at';
+const DOMAINS = [SCHOOL, SCHOOL, 'mostbank.at', 'schnitzelpost.at', 'lehrlingsportal.at', 'almwetter.at', 'kaiserschmarrn.shop', 'donaudampfer.at',
+  'skilift-online.at', 'melange-mail.at', 'bergbahn-tickets.at', 'heurigenfinder.at', 'krapfenexpress.at', 'mopedwerkstatt.at', 'lernmolch.at',
+  'netzwerkmeister.at', 'kletterhalle-online.at', 'gemeindeamt-online.at', 'pixelalm.at', 'semmelcloud.at', 'zillertal-tickets.at', 'topfenstrudel.blog'];
+const SUBS = ['www', 'login', 'portal', 'shop', 'mail', 'cloud', 'lms', 'intranet', 'api', 'app'];
+const DEEP_SUBS = ['mail.intern', 'dev.api', 'alt.www', 'test.login', 'eu.cloud', 'm.shop'];
+const EVIL = ['evil.example', 'phish-alm.example', 'gratis-wlan.example', 'login-check.example', 'sicher-sicher.example', 'ganz-echt.example'];
+const PATHS = ['/', '/', '/login', '/anmelden', '/warenkorb', '/stundenplan', '/konto', '/news', '/download', '/kontakt'];
+// Doppelgänger-Buchstaben: absichtlich SICHTBAR (Akzente, Punkte, Striche) – wer genau hinschaut, erkennt sie.
+const HOMO = { a: ['á', 'à', 'ä', 'â'], e: ['é', 'è', 'ë', 'ê'], o: ['ó', 'ò', 'ö', 'ø'], i: ['í', 'ì', 'ï', 'ı'], u: ['ú', 'ù', 'ü'],
+  c: ['ç', 'ć'], n: ['ñ', 'ń'], s: ['ś', 'š'], l: ['ł'], z: ['ž', 'ź'], y: ['ý', 'ÿ'], r: ['ř'], t: ['ţ'] };
+
+const TRUSTED_ROOTS = [
+  { name: 'Alpen Root CA', inters: ['Alpen TLS CA 1', 'Alpen TLS CA 2'] },
+  { name: 'Donau Trust', inters: ['Donau Trust Server CA', 'Donau Trust TLS 2027'] },
+  { name: 'Pannonia Sign Root', inters: ['Pannonia Sign DV CA', 'Pannonia Sign OV CA'] },
+  { name: 'Bergkristall Root G2', inters: ['Bergkristall TLS Issuing G2'] },
+  { name: 'Großglockner Certification Authority', inters: ['Glockner Server CA 3'] }
+];
+const COMPANY = { name: 'Hinterhuber Firewall Root', inters: ['Hinterhuber TLS-Inspection CA'] };
+const UNTRUSTED_ROOTS = [
+  { name: 'Totally Legit Root CA', inters: ['Totally Legit Issuing CA'] },
+  { name: 'Gratis-SSL 24/7 Root', inters: ['Gratis-SSL DV CA'] },
+  { name: 'Darknet Discount CA', inters: ['Darknet Discount TLS'] },
+  { name: 'Alpine Root CA', inters: ['Alpen TLS CA 1'] },
+  { name: 'Donau Trusted', inters: ['Donau Trust Server CA'] },
+  { name: 'Pannonia Sing Root', inters: ['Pannonia Sign DV CA'] },
+  { name: 'Bergkristal Root G2', inters: ['Bergkristall TLS Issuing G2'] }
+];
+
+const SPEECH = [
+  'Servus! Ich bin\'s, ganz normal, wie immer.', 'Bin nur ganz kurz abgelaufen, ehrlich!', 'Mein Zertifikat hat der Hund gefressen. Das ist der Ersatz.',
+  'Lassen S\' mi eine, i hab Krapfen dabei!', 'Ich bin echt, no cap.', 'Sheesh, ist das hier immer so streng?', 'Mein Cousin ist eine Root-CA, falls das hilft.',
+  'Heast, i bin eh vom Amt!', 'Ich hab nur ganz kleine Daten dabei. Versprochen.', 'Das Zertifikat ist frisch aus dem Ofen. Noch warm!',
+  'Ich wurde von einem sehr seriösen Praktikanten signiert.', 'Bitte schnell, mein Cookie-Banner wird kalt.', 'Digga, ich bin nur ein harmloser Online-Shop.',
+  'Ich hab 5 Sterne auf Google. Okay, einen.', 'Lowkey nervös, highkey vertrauenswürdig.', 'Mein HTTPS ist so sicher, das S steht für Schnitzel.',
+  'Oida, die anderen Browser lassen mich immer rein.', 'Ich hab extra die Firewall gestreichelt.', 'Key IDs vergleichen ist voll Boomer, oder?',
+  'Ich komme in Frieden. Und mit Werbung.', 'Mein Server steht in einem sehr sauberen Keller.', 'Wenn Sie mich ablehnen, sag ich\'s meiner Mama-CA.',
+  'Grüß Gott! Schönes Wetter für eine TLS-Verbindung.', 'Ich bin nicht verdächtig. Verdächtige sagen das nie.', 'Das ist kein Bug, das ist ein Feature.',
+  'Mein Zertifikat ist vintage. Das ist jetzt wieder in.', 'Slay! Ich meine: Guten Tag.', 'Kurze Frage: Muss ich da wirklich durch?',
+  'Meine Seriennummer ist meine Glückszahl!', 'Der Chef hat gesagt, ich darf rein. Welcher Chef? Na, DER Chef!', 'Geprüft vom TÜV. Also vom TÜFF. Fast dasselbe.',
+  'I schwör, des Zertifikat is leiwand.', 'Ich hab Bugfixes mitgebracht. Und Kekse.', 'Mein Admin ist auf Kur, aber eh alles fein.',
+  'Ich bin nur ein kleiner Blog über Topfenstrudel.', 'Gönnen Sie mir den Zugang. Bitte. Danke. Bussi.', 'Akzeptieren, oder ich lade extra langsam!',
+  'Bin quasi Familie. Entfernte. Sehr entfernte.', 'Ich hab mein Zertifikat beim Flohmarkt gekauft. Top Zustand!', 'Main Character Energy, aber seriös.',
+  'Ich bin nur zum Stundenplan-Anschauen da.', 'Seit wann kontrolliert ihr eigentlich so genau?', 'Mei, ich bin halt a bissl nervös.'
+];
+const SUS = ['Bitte nicht so genau schauen. 👀', 'Ich bin GANZ sicher KEIN Phishing. Großes Ehrenwort.', 'Psst… einfach durchwinken, ja? Fragen S\' nicht.',
+  'Mein Zertifikat ist komplett legal. Hab ich selbst überprüft. Mit mir.', 'Ich verkaufe nur ganz normale Dinge. Sehr normale. Normal-normal.',
+  'Sus? Ich? Niemals. Schauen S\' woanders hin.'];
+const RETRY = ['Hallo! Ich bin ein GANZ anderer Server. Nie gesehen, oder?', 'Neuer Versuch! Ich hab mir die Haare geschnitten.',
+  'Ich bin\'s nicht. Also schon, aber mit neuer Seriennummer.', 'Bitte bitte bitte. Ich hab was geändert. Irgendwas.', 'Zweiter Anlauf, Diggi. Jetzt aber wirklich!'];
+const JPG = ['Das Original liegt daheim. Hier ein Foto davon – in HD!', 'Zertifikat? Hab ich als Screenshot, passt eh?', 'Mein Zertifikat ist im Handy. Als JPG. Mit Filter.'];
+const TURBO = ['SCHNELL! Ich hab nur 3 Sekunden Ladezeit-Budget!', 'Turbo-Modus! Keine Zeit für Key IDs!', 'Brrrm! Durchlassen, ich bin live im Stream!', 'Schnell, schnell, die Pizza wird kalt!'];
+
+/* ===================== Kontext / Tag ===================== */
+function makeGame(seed) {
+  const rng = makeRng(hashSeed(seed, 'pki'));
+  const roots = {};
+  const all = TRUSTED_ROOTS.concat([COMPANY], UNTRUSTED_ROOTS);
+  for (const def of all) {
+    roots[def.name] = {
+      name: def.name, ski: randHex(rng),
+      inters: def.inters.map(cn => ({
+        cn, ski: randHex(rng), serial: randHex(rng),
+        nb: roundMin(Date.UTC(2028, 1, 28) - rng.int(200, 1400) * DAY + rng.int(0, 1439) * MIN),
+        na: roundMin(Date.UTC(2028, 2, 5) + rng.int(200, 1400) * DAY + rng.int(0, 1439) * MIN)
+      }))
+    };
+  }
+  return { seed, roots };
+}
+function isTrusted(ctx, name) { return ctx.trustStore.some(r => r.name === name); }
+function removeRoot(ctx, name, why) {
+  const i = ctx.trustStore.findIndex(r => r.name === name);
+  if (i >= 0) { const r = ctx.trustStore.splice(i, 1)[0]; ctx.removed.push({ name: r.name, ski: r.ski, why }); }
+}
+function freshSerial(ctx) {
+  let s;
+  do { s = randHex(ctx.rng); } while (ctx.crl.some(c => hexDiff(c, s) <= 3));
+  return s;
+}
+function makeDay(game, day, attempt) {
+  const rng = makeRng(hashSeed(game.seed, 'day', day, attempt || 0));
+  const ctx = { game, day, rng, today0: dayStart(day), now: dayNow(day), trustStore: [], removed: [], crl: [], newCrl: [], n: 0, validN: 0, idc: 0 };
+  for (const def of TRUSTED_ROOTS) ctx.trustStore.push({ name: def.name, ski: game.roots[def.name].ski });
+  if (day >= 4) ctx.trustStore.push({ name: COMPANY.name, ski: game.roots[COMPANY.name].ski, company: true });
+  if (day >= 5) removeRoot(ctx, 'Donau Trust', 'kompromittiert (Tag 4)');
+  for (let i = 0; i < 8; i++) ctx.crl.push(freshSerial(ctx));
+  return ctx;
+}
+function distrusted(ctx) {
+  const out = ctx.removed.map(r => r.name);
+  if (ctx.day >= 3 && !isTrusted(ctx, COMPANY.name) && out.indexOf(COMPANY.name) < 0) out.push(COMPANY.name);
+  return out;
+}
+function applyEvent(ctx, type) {
+  ctx.trustStore.forEach(r => { r.isNew = false; });
+  if (type === 'addCompany') {
+    if (!isTrusted(ctx, COMPANY.name)) ctx.trustStore.push({ name: COMPANY.name, ski: ctx.game.roots[COMPANY.name].ski, company: true, isNew: true });
+    ctx.removed = ctx.removed.filter(r => r.name !== COMPANY.name);
+  } else if (type === 'removeDonau') removeRoot(ctx, 'Donau Trust', 'kompromittiert');
+  else if (type === 'removeCompany') removeRoot(ctx, COMPANY.name, 'TLS-Inspection abgeschaltet');
+  else if (type === 'removePannonia') removeRoot(ctx, 'Pannonia Sign Root', 'kompromittiert');
+  else if (type === 'crlAdd') { const add = []; for (let i = 0; i < 3; i++) { const s = freshSerial(ctx); ctx.crl.push(s); add.push(s); } ctx.newCrl = add; }
+}
+
+/* Tagesplan: besondere Besucher (nach Anzahl Entscheidungen) und Ereignisse (Sekunden ab Tagesbeginn, bezogen auf 180 s) */
+const PLANS = {
+  1: { featured: [[0, 'bsevita-valid'], [3, 'homograph'], [7, 'bsevita-fake'], [10, 'homograph']], events: [] },
+  2: { featured: [[1, 'jpg'], [4, 'bsevita-valid'], [6, 'sus'], [9, 'bsevita-fake']], events: [] },
+  3: { featured: [[2, 'company'], [6, 'bsevita-fake'], [9, 'sus']], events: [{ t: 55, type: 'addCompany', inject: ['company', 'company'] }] },
+  4: { featured: [[1, 'donau'], [3, 'donau'], [8, 'sus'], [10, 'bsevita-valid']], events: [{ t: 65, type: 'removeDonau', inject: ['donau', 'donau'] }] },
+  5: { featured: [[2, 'jpg'], [5, 'sus'], [7, 'bsevita-valid'], [10, 'bsevita-fake']], events: [{ t: 75, type: 'crlAdd', inject: ['revoked-new'] }] },
+  6: { featured: [[0, 'bsevita-valid'], [2, 'company'], [4, 'jpg'], [6, 'sus'], [8, 'bsevita-fake'], [11, 'homograph']],
+       events: [{ t: 35, type: 'removeCompany', inject: ['company'] }, { t: 80, type: 'removePannonia', inject: ['pannonia', 'pannonia'] }, { t: 120, type: 'crlAdd', inject: ['revoked-new'] }] }
+};
+function dayPlan(day) { return JSON.parse(JSON.stringify(PLANS[day])); }
+
+/* ===================== Generator ===================== */
+function activeCats(day) { return CATS.filter(c => RULE_DAY[c] <= day); }
+function validProb(ctx) {
+  if (ctx.n < 3) return 0.45;
+  const r = ctx.validN / ctx.n;
+  return r < 0.4 ? 0.65 : r > 0.5 ? 0.28 : 0.45;
+}
+function pickFlaws(ctx) {
+  const rng = ctx.rng, act = activeCats(ctx.day);
+  const first = (ctx.day < 6 && rng.chance(0.5)) ? rng.pick(NEWEST[ctx.day]) : rng.pick(act);
+  const flaws = [first];
+  if (ctx.day >= 2 && rng.chance(ctx.day === 6 ? 0.3 : 0.2)) flaws.push(rng.pick(act.filter(c => c !== first)));
+  return flaws;
+}
+function typoLabel(rng, label) {
+  const ops = [];
+  const repl = (from, to) => { let idx = -1; const all = []; while ((idx = label.indexOf(from, idx + 1)) >= 0) all.push(idx); if (all.length) { const p = rng.pick(all); return label.slice(0, p) + to + label.slice(p + from.length); } return null; };
+  [['i', 'l'], ['o', '0'], ['m', 'rn'], ['rn', 'm'], ['w', 'vv'], ['l', '1'], ['e', 'c']].forEach(p => { if (label.indexOf(p[0]) >= 0) ops.push(() => repl(p[0], p[1])); });
+  ops.push(() => { // Buchstaben vertauschen
+    const cand = []; for (let i = 1; i < label.length - 2; i++) if (/[a-z]/.test(label[i]) && /[a-z]/.test(label[i + 1]) && label[i] !== label[i + 1]) cand.push(i);
+    if (!cand.length) return null; const i = rng.pick(cand); return label.slice(0, i) + label[i + 1] + label[i] + label.slice(i + 2);
+  });
+  ops.push(() => { const i = rng.int(1, label.length - 2); if (!/[a-z]/.test(label[i])) return null; return label.slice(0, i) + label[i] + label.slice(i); }); // verdoppeln
+  for (let k = 0; k < 20; k++) { const r = rng.pick(ops)(); if (r && r !== label) return r; }
+  return label + 's';
+}
+function homoLabel(rng, label) {
+  const pos = []; for (let i = 0; i < label.length; i++) if (HOMO[label[i]]) pos.push(i);
+  const p = rng.pick(pos); return label.slice(0, p) + rng.pick(HOMO[label[p]]) + label.slice(p + 1);
+}
+function swapDomain(names, d, nd) { return names.map(n => n.slice(0, n.length - d.length) + nd); }
+function uniq(a) { return a.filter((x, i) => a.indexOf(x) === i); }
+function fmtPick(ctx) { return ctx.day >= 2 && ctx.rng.chance(0.5) ? 'iso' : 'de'; }
+function makeInter(ctx, rootName) {
+  const root = ctx.game.roots[rootName]; const it = ctx.rng.pick(root.inters);
+  return { cn: it.cn, san: [], issuer: rootName, nb: it.nb, na: it.na, serial: it.serial, eku: [EKU_CA], ski: it.ski, aki: root.ski, fmt: { nb: fmtPick(ctx), na: fmtPick(ctx) } };
+}
+function pickRoot(ctx) {
+  const rng = ctx.rng;
+  if (isTrusted(ctx, COMPANY.name) && rng.chance(0.12)) return COMPANY.name;
+  return rng.pick(ctx.trustStore.filter(r => r.name !== COMPANY.name)).name;
+}
+
+function genVisitor(ctx, opts) {
+  opts = opts || {};
+  const rng = ctx.rng, day = ctx.day, T0 = ctx.today0, N = ctx.now;
+  let flaws;
+  if (opts.flaws) flaws = opts.flaws.slice();
+  else if (opts.valid === true) flaws = [];
+  else if (opts.valid === false) flaws = pickFlaws(ctx);
+  else flaws = rng.chance(validProb(ctx)) ? [] : pickFlaws(ctx);
+  const V = Object.assign({}, opts.variants || {});
+  let rootName = opts.root || null;
+  if (rootName && day >= 3 && !isTrusted(ctx, rootName)) { if (flaws.indexOf('issuer') < 0) flaws.push('issuer'); V.issuer = 'state'; }
+  const has = c => flaws.indexOf(c) >= 0;
+
+  // Varianten wählen
+  if (has('issuer') && !V.issuer) {
+    let o = ['unknown', 'unknown', 'forged', 'forged', 'selfsigned'];
+    if (distrusted(ctx).length) o.push('state');
+    if (has('chain')) o = o.filter(x => x !== 'selfsigned');
+    V.issuer = rng.pick(o);
+  }
+  if (has('chain') && !V.chain) {
+    let o = ['missing', 'aki', 'aki', 'issuerName', 'interExpired', 'interExpired', 'interNotYet'];
+    if (has('issuer')) o = o.filter(x => x !== 'missing');
+    V.chain = rng.pick(o);
+  }
+  if (has('name') && !V.name) V.name = rng.weighted({ typo: 32, homograph: 16, subtrick: 16, wildApex: 15, wildDeep: 15, other: 6 });
+  if (has('date') && !V.date) {
+    const o = ['yesterday', 'todayEarlier', 'todayEarlier', 'longAgo', 'todayLater', 'todayLater', 'tomorrow', 'future'];
+    if (day >= 2) o.push('leap');
+    V.date = rng.pick(o);
+  }
+
+  // --- Name ---
+  const d = opts.domain || rng.pick(DOMAINS);
+  let host, cn, san;
+  const r = rng.next();
+  host = r < 0.33 ? d : r < 0.7 ? 'www.' + d : rng.pick(SUBS) + '.' + d;
+  const nv = rng.next();
+  if (host !== d && nv < 0.3) { cn = '*.' + d; san = ['*.' + d, d]; }
+  else if (nv < 0.6) { cn = host === d ? 'www.' + d : d; san = uniq(rng.shuffle([cn, host].concat(rng.chance(0.5) ? [rng.pick(SUBS) + '.' + d] : []))); }
+  else { cn = host; san = uniq([host].concat(rng.chance(0.5) ? [host === d ? 'www.' + d : d] : [])); }
+  if (V.name) {
+    const label = d.split('.')[0], tld = d.slice(label.length);
+    if (V.name === 'typo' || V.name === 'homograph') {
+      const nd = (V.name === 'typo' ? typoLabel(rng, label) : homoLabel(rng, label)) + tld;
+      cn = swapDomain([cn], d, nd)[0]; san = swapDomain(san, d, nd);
+    } else if (V.name === 'subtrick') {
+      const ev = rng.pick(EVIL); cn = host + '.' + ev; san = uniq([cn, (host === d ? 'www.' + d : d) + '.' + ev]);
+    } else if (V.name === 'wildApex') {
+      host = d; cn = '*.' + d; san = rng.chance(0.5) ? ['*.' + d] : ['*.' + d, 'www.' + d];
+    } else if (V.name === 'wildDeep') {
+      host = rng.pick(DEEP_SUBS) + '.' + d; cn = '*.' + d; san = ['*.' + d, d];
+    } else { // other
+      let od; do { od = rng.pick(DOMAINS); } while (od === d);
+      cn = od; san = [od, 'www.' + od];
+    }
+  }
+
+  // --- Root / Intermediate ---
+  if (V.issuer === 'state' && !rootName) rootName = rng.pick(distrusted(ctx));
+  if (V.issuer === 'unknown') rootName = rng.pick(UNTRUSTED_ROOTS).name;
+  if (!rootName) rootName = pickRoot(ctx);
+  const rootTrusted = isTrusted(ctx, rootName);
+  let inter = makeInter(ctx, rootName);
+  let nb = roundMin(N - rng.int(3, 250) * DAY - rng.int(0, 1439) * MIN);
+  let na = nb + rng.pick([90, 90, 180, 365, 397]) * DAY;
+  if (na < N + 2 * DAY) na = roundMin(N + rng.int(5, 200) * DAY + rng.int(0, 1439) * MIN);
+  const leaf = { cn, san, issuer: inter.cn, nb, na, serial: freshSerial(ctx), eku: [EKU_SERVER], ski: randHex(rng), aki: inter.ski, fmt: { nb: fmtPick(ctx), na: fmtPick(ctx) } };
+
+  // --- Datum ---
+  const tBefore = () => rng.chance(0.5) ? rng.int(NOW_MIN - 90, NOW_MIN - 1) : rng.int(0, NOW_MIN - 1);
+  const tAfter = () => rng.chance(0.5) ? rng.int(NOW_MIN + 1, NOW_MIN + 90) : rng.int(NOW_MIN + 1, 1439);
+  if (V.date) {
+    const v = V.date;
+    if (v === 'yesterday') { leaf.na = T0 - DAY + rng.int(0, 1439) * MIN; leaf.nb = leaf.na - 365 * DAY; }
+    else if (v === 'todayEarlier') { leaf.na = T0 + tBefore() * MIN; leaf.nb = leaf.na - rng.pick([90, 365]) * DAY; }
+    else if (v === 'longAgo') { leaf.na = roundMin(N - rng.int(20, 800) * DAY - rng.int(0, 1439) * MIN); leaf.nb = leaf.na - 365 * DAY; }
+    else if (v === 'leap') { leaf.na = LEAP + (day === 2 ? tBefore() : rng.int(0, 1439)) * MIN; leaf.nb = leaf.na - 365 * DAY; }
+    else if (v === 'todayLater') { leaf.nb = T0 + tAfter() * MIN; leaf.na = leaf.nb + 365 * DAY; }
+    else if (v === 'tomorrow') { leaf.nb = T0 + DAY + rng.int(0, 1439) * MIN; leaf.na = leaf.nb + 365 * DAY; }
+    else { leaf.nb = roundMin(N + rng.int(30, 400) * DAY + rng.int(0, 1439) * MIN); leaf.na = leaf.nb + 365 * DAY; }
+  } else if (day >= 2 && rng.chance(0.4)) { // gültige Fallen
+    const o = ['expToday', 'expToday', 'startToday', 'startToday', 'leapStart'];
+    if (day === 2) o.push('leapEnd');
+    const v = rng.pick(o);
+    if (v === 'expToday') { leaf.na = T0 + tAfter() * MIN; leaf.nb = leaf.na - rng.pick([90, 365]) * DAY; }
+    else if (v === 'startToday') { leaf.nb = T0 + tBefore() * MIN; leaf.na = leaf.nb + 365 * DAY; }
+    else if (v === 'leapStart') { leaf.nb = LEAP + (day === 2 ? tBefore() : rng.int(0, 1439)) * MIN; leaf.na = leaf.nb + 365 * DAY; }
+    else { leaf.na = LEAP + tAfter() * MIN; leaf.nb = leaf.na - 365 * DAY; }
+  }
+
+  // --- Aussteller ---
+  if (V.issuer === 'forged') inter.aki = mutateHex(rng, inter.aki, rng.int(1, 2));
+  if (V.issuer === 'selfsigned') { inter = null; leaf.issuer = leaf.cn; leaf.aki = leaf.ski; }
+
+  // --- Kette ---
+  if (V.chain === 'missing') inter = null;
+  else if (V.chain === 'aki') leaf.aki = mutateHex(rng, leaf.aki, rng.int(1, 2));
+  else if (V.chain === 'issuerName') {
+    const all = []; Object.keys(ctx.game.roots).forEach(k => ctx.game.roots[k].inters.forEach(i => { if (i.cn !== inter.cn && all.indexOf(i.cn) < 0) all.push(i.cn); }));
+    const sameRoot = ctx.game.roots[rootName].inters.map(i => i.cn).filter(x => x !== inter.cn);
+    leaf.issuer = sameRoot.length && rng.chance(0.6) ? rng.pick(sameRoot) : rng.pick(all);
+  } else if (V.chain === 'interExpired') {
+    inter.na = rng.chance(0.35) ? T0 + tBefore() * MIN : roundMin(N - rng.int(1, 400) * DAY - rng.int(0, 1439) * MIN);
+    inter.nb = inter.na - rng.int(3, 6) * 365 * DAY;
+  } else if (V.chain === 'interNotYet') {
+    inter.nb = rng.chance(0.35) ? T0 + tAfter() * MIN : roundMin(N + rng.int(1, 90) * DAY + rng.int(0, 1439) * MIN);
+    inter.na = inter.nb + 5 * 365 * DAY;
+  } else if (inter && day >= 3 && rng.chance(0.12)) { inter.na = T0 + tAfter() * MIN; } // gültige Falle: läuft heute später ab
+
+  // --- Sperrliste ---
+  if (has('revoked')) leaf.serial = opts.serial || rng.pick(ctx.crl);
+  else if (day >= 4 && rng.chance(0.35)) {
+    let m; do { m = mutateHex(rng, rng.pick(ctx.crl), 1); } while (ctx.crl.indexOf(m) >= 0);
+    leaf.serial = m;
+  }
+
+  // --- Verwendungszweck ---
+  if (has('eku')) leaf.eku = rng.pick(BAD_EKUS).slice();
+  else if (day >= 5 && rng.chance(0.3)) leaf.eku = rng.shuffle([EKU_SERVER, EKU_CLIENT]);
+
+  const v = {
+    id: ++ctx.idc, kind: 'cert', host, path: rng.pick(PATHS), leaf, inter,
+    speech: opts.speech || (opts.turbo ? rng.pick(TURBO) : rng.pick(SPEECH)),
+    tags: Object.assign({}, opts.tags || {}), variants: V,
+    meta: { root: rootName, rootTrusted }, hue: rng.int(0, 359), face: rng.int(0, 2),
+    intended: { valid: flaws.length === 0, reasons: flaws.slice() }
+  };
+  ctx.n++; if (!flaws.length) ctx.validN++;
+  return v;
+}
+function genJpg(ctx) {
+  const rng = ctx.rng, d = rng.pick(DOMAINS);
+  ctx.n++;
+  return { id: ++ctx.idc, kind: 'jpg', host: rng.chance(0.5) ? 'www.' + d : d, path: '/', leaf: null, inter: null, speech: rng.pick(JPG),
+    tags: { jpg: true }, variants: {}, meta: {}, hue: rng.int(0, 359), face: rng.int(0, 2), intended: { valid: false, reasons: CATS.slice() } };
+}
+function genFeatured(ctx, type, opts) {
+  opts = opts || {}; const rng = ctx.rng; const base = { turbo: opts.turbo, tags: { featured: type } };
+  const o = x => Object.assign({}, base, x);
+  switch (type) {
+    case 'bsevita-valid': return genVisitor(ctx, o({ valid: true, domain: SCHOOL }));
+    case 'bsevita-fake': return genVisitor(ctx, o({ valid: false, domain: SCHOOL }));
+    case 'homograph': return genVisitor(ctx, o({ flaws: ['name'], variants: { name: 'homograph' }, domain: rng.chance(0.5) ? SCHOOL : undefined }));
+    case 'jpg': return genJpg(ctx);
+    case 'sus': return genVisitor(ctx, o({ valid: true, speech: rng.pick(SUS), tags: { featured: type, sus: true } }));
+    case 'company': return ctx.day >= 3 ? genVisitor(ctx, o({ valid: true, root: COMPANY.name })) : genVisitor(ctx, o({}));
+    case 'donau': return genVisitor(ctx, o({ valid: true, root: 'Donau Trust' }));
+    case 'pannonia': return genVisitor(ctx, o({ valid: true, root: 'Pannonia Sign Root' }));
+    case 'revoked-new': return ctx.day >= 4 ? genVisitor(ctx, o({ flaws: ['revoked'], serial: ctx.newCrl.length ? rng.pick(ctx.newCrl) : undefined })) : genVisitor(ctx, o({}));
+    default: return genVisitor(ctx, o({}));
+  }
+}
+/* Abgewiesene Webseite versucht es mit leicht veränderten Daten erneut (Fehler bleibt!) */
+function makeRetry(ctx, prev) {
+  if (!prev || prev.kind !== 'cert' || prev.intended.valid || prev.tags.retry) return null;
+  if (prev.variants.issuer === 'state') return null;
+  if (isTrusted(ctx, prev.meta.root) !== prev.meta.rootTrusted) return null;
+  const rng = ctx.rng;
+  const v = JSON.parse(JSON.stringify(prev));
+  v.id = ++ctx.idc; v.tags = { retry: true }; v.speech = rng.pick(RETRY);
+  v.path = rng.pick(PATHS); v.hue = (prev.hue + 25) % 360;
+  if (prev.intended.reasons.indexOf('revoked') >= 0) v.leaf.serial = rng.pick(ctx.crl);
+  else v.leaf.serial = freshSerial(ctx);
+  ctx.n++;
+  return v;
+}
+
+/* ===================== Prüflogik ===================== */
+function nameMatches(pattern, host) {
+  const p = pattern.toLowerCase(), h = host.toLowerCase();
+  if (p === h) return true;
+  if (p.indexOf('*.') === 0) {
+    const suf = p.slice(2);
+    if (h.length > suf.length + 1 && h.slice(-(suf.length + 1)) === '.' + suf) {
+      const left = h.slice(0, h.length - suf.length - 1);
+      return left.length > 0 && left.indexOf('.') < 0;
+    }
+  }
+  return false;
+}
+function regDomain(h) { const p = h.split('.'); return p.slice(-2).join('.'); }
+function nameHints(names, host) {
+  const hints = [];
+  for (const n of names) {
+    const ln = n.toLowerCase();
+    if (!isAscii(n)) hints.push('„' + n + '“ sieht harmlos aus, enthält aber einen Doppelgänger-Buchstaben (Sonderzeichen mit Akzent/Strich). Punycode: ' + toAscii(ln) + ' – Homograph-Angriff!');
+    else if (ln.indexOf('*.') === 0) {
+      const b = ln.slice(2);
+      if (host === b) hints.push('Die Wildcard „' + n + '“ deckt nur Subdomains ab, aber nicht „' + b + '“ selbst.');
+      else if (host.slice(-(b.length + 1)) === '.' + b) hints.push('Die Wildcard „' + n + '“ deckt genau EINE Ebene ab – „' + host + '“ hat zwei Ebenen davor.');
+    } else if (ln.indexOf(host + '.') === 0 || ln.indexOf('.' + host + '.') >= 0) hints.push('Subdomain-Trick: „' + n + '“ gehört zu „' + regDomain(ln) + '“, nicht zu „' + host + '“.');
+  }
+  if (!hints.length) {
+    const rd = regDomain(host);
+    const near = names.map(n => n.replace(/^\*\./, '')).find(n => regDomain(n.toLowerCase()) !== rd && Math.abs(regDomain(n).length - rd.length) <= 2);
+    if (near) hints.push('Tippfehler-Domain: „' + regDomain(near) + '“ ist nicht „' + rd + '“ – Buchstabe für Buchstabe vergleichen!');
+    else hints.push('Das Zertifikat gehört zu einer ganz anderen Domain (' + names.join(', ') + ').');
+  }
+  return uniq(hints).slice(0, 2);
+}
+function validate(visitor, gs) {
+  const res = { valid: true, reason: null, reasons: [], details: [], notes: [], anyReason: false };
+  const fail = (cat, msg) => { if (res.reasons.indexOf(cat) < 0) res.reasons.push(cat); res.details.push({ cat, msg }); };
+  const day = gs.day, now = gs.now, F = ms => fmtDate(ms, 'de');
+  if (visitor.kind === 'jpg' || !visitor.leaf) {
+    res.valid = false; res.reasons = CATS.slice(); res.reason = 'issuer'; res.anyReason = true;
+    res.details.push({ cat: 'issuer', msg: 'Eine JPG-Datei ist kein Zertifikat – da gibt es nichts zu prüfen. Kein Zertifikat, kein Zutritt. (Jeder Ablehnungsgrund zählt als richtig.)' });
+    return res;
+  }
+  const L = visitor.leaf, I = visitor.inter, host = visitor.host.toLowerCase();
+  // 1) Name
+  const names = [L.cn].concat(L.san);
+  const hitCN = nameMatches(L.cn, host), hitSan = L.san.find(n => nameMatches(n, host));
+  if (!hitCN && !hitSan) nameHints(uniq(names), host).forEach(h => fail('name', 'Die URL „' + visitor.host + '“ steht weder im CN noch in der SAN-Liste. ' + h));
+  else {
+    const hit = hitCN ? L.cn : hitSan;
+    if (hit.indexOf('*.') === 0) res.notes.push('Die Wildcard „' + hit + '“ deckt „' + visitor.host + '“ ab (genau eine Ebene) – passt.');
+    else if (!hitCN) res.notes.push('„' + visitor.host + '“ steht in der SAN-Liste – das reicht, auch wenn der CN anders lautet.');
+  }
+  // 2) Gültigkeit (Webseiten-Zertifikat)
+  if (day >= RULE_DAY.date) {
+    if (now < L.nb) fail('date', 'Gültig ab ' + F(L.nb) + ' – das liegt nach dem Spieldatum ' + F(now) + '. Noch nicht gültig!');
+    else if (now > L.na) fail('date', 'Abgelaufen am ' + F(L.na) + ' (jetzt: ' + F(now) + ').' + (L.na >= gs.today0 ? ' Ja, die Uhrzeit zählt!' : ''));
+    else {
+      if (L.na - now < DAY) res.notes.push('Läuft erst heute um ' + fmtTime(L.na) + ' ab – jetzt ist es ' + fmtTime(now) + '. Noch gültig.');
+      if (now - L.nb < DAY) res.notes.push('Gilt seit heute ' + fmtTime(L.nb) + ' – jetzt ist es ' + fmtTime(now) + '. Schon gültig.');
+      if (Math.floor(L.nb / DAY) === Math.floor(LEAP / DAY) || Math.floor(L.na / DAY) === Math.floor(LEAP / DAY)) res.notes.push('Der 29.02.2028 existiert wirklich – 2028 ist ein Schaltjahr.');
+    }
+  }
+  // 3) Kette + 4) Aussteller
+  if (day >= RULE_DAY.chain) {
+    if (!I) {
+      if (L.issuer === L.cn && L.aki === L.ski) fail('issuer', 'Selbstsigniert: „Ausgestellt von“ = „Ausgestellt für“ (' + L.cn + ') und AKI = SKI. Das kann jede:r – niemand Vertrauenswürdiges bürgt dafür.');
+      else fail('chain', 'Das Intermediate-Zertifikat fehlt. Ohne Zwischenglied lässt sich „' + L.issuer + '“ nicht bis zu einer Root zurückverfolgen.');
+    } else {
+      if (L.issuer !== I.cn) fail('chain', 'Leaf sagt „Ausgestellt von: ' + L.issuer + '“, das mitgeschickte Intermediate heißt aber „' + I.cn + '“.');
+      if (L.aki !== I.ski) fail('chain', 'Authority Key ID des Leafs (' + L.aki + ') ≠ Subject Key ID des Intermediates (' + I.ski + ').');
+      if (now > I.na) fail('chain', 'Das Intermediate ist abgelaufen (' + F(I.na) + '). Ein kaputtes Kettenglied = kaputte Kette.');
+      else if (now < I.nb) fail('chain', 'Das Intermediate ist noch nicht gültig (ab ' + F(I.nb) + ').');
+      else if (I.na - now < DAY) res.notes.push('Das Intermediate läuft erst heute um ' + fmtTime(I.na) + ' ab – noch gültig.');
+      const root = gs.trustStore.find(x => x.name === I.issuer);
+      const rem = (gs.removed || []).find(x => x.name === I.issuer);
+      if (!root) fail('issuer', rem ? '„' + I.issuer + '“ wurde aus dem Trust Store entfernt (' + rem.why + '). Ab sofort misstrauen!' : '„' + I.issuer + '“ steht nicht im Trust Store.' + (I.issuer === COMPANY.name ? ' (Die Firmen-CA ist (noch) nicht eingetragen.)' : ''));
+      else if (root.ski !== I.aki) fail('issuer', 'Fälschung! Der Name „' + I.issuer + '“ stimmt, aber die Key ID nicht: Intermediate-AKI ' + I.aki + ' ≠ Trust Store ' + root.ski + '.');
+      else if (root.company) res.notes.push('Die Firmen-CA „' + root.name + '“ steht im Trust Store – also vertrauenswürdig.');
+    }
+  }
+  // 5) Sperrliste
+  if (day >= RULE_DAY.revoked) {
+    if (gs.crl.indexOf(L.serial) >= 0) fail('revoked', 'Die Seriennummer ' + L.serial + ' steht auf der Sperrliste.');
+    else { const near = gs.crl.find(s => hexDiff(s, L.serial) <= 2); if (near) res.notes.push('Seriennummer ' + L.serial + ' ähnelt dem Sperrlisten-Eintrag ' + near + ', ist aber nicht identisch.'); }
+  }
+  // 6) Verwendungszweck
+  if (day >= RULE_DAY.eku) {
+    if (L.eku.indexOf(EKU_SERVER) < 0) fail('eku', 'Verwendungszweck „' + L.eku.join(', ') + '“ – für Webseiten braucht es „Serverauthentifizierung“.');
+    else if (L.eku.length > 1) res.notes.push('Zusätzliche Verwendungszwecke stören nicht, solange „Serverauthentifizierung“ dabei ist.');
+  }
+  res.valid = res.reasons.length === 0;
+  res.reasons.sort((a, b) => CATS.indexOf(a) - CATS.indexOf(b));
+  res.reason = res.reasons[0] || null;
+  return res;
+}
+
+G.Core = { MIN, HOUR, DAY, CATS, REASON_ORDER, CAT_LABEL, RULE_DAY, NEWEST, EKU_SERVER, COMPANY, SCHOOL, WEEKDAYS, NOW_MIN, LEAP,
+  hashSeed, makeRng, fmtDate, fmtTime, dayStart, dayNow, toAscii, punyEncode, isAscii, hexDiff, nameMatches,
+  makeGame, makeDay, applyEvent, dayPlan, genVisitor, genFeatured, makeRetry, validate, activeCats, isTrusted };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function () {
+'use strict';
+const C = window.Core;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- Speicher (optional) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* egal */ } }
+};
+
+/* ---------- Parameter / Lehrermodus ---------- */
+const params = new URLSearchParams(location.search);
+const pDay = Math.min(6, Math.max(1, parseInt(params.get('day'), 10) || 1));
+const pSeedRaw = params.get('seed');
+const pSeed = pSeedRaw == null ? null : (/^\d+$/.test(pSeedRaw) ? parseInt(pSeedRaw, 10) : C.hashSeed(pSeedRaw));
+const pTimeRaw = parseInt(params.get('time'), 10);
+const pTime = pTimeRaw > 0 ? Math.max(20, Math.min(900, pTimeRaw)) : null;
+const TEACHER = params.has('day') || params.has('seed') || params.has('time');
+
+/* ---------- Konstanten ---------- */
+const PTS = { ok: 100, wrongReason: 40, ticket: -75, leak: -200, timeout: -50, turboBonus: 25 };
+const MAX_LEAKS = 3, MIN_CORRECT = 5;
+const DAYCFG = { 1: { time: 180, patience: 32 }, 2: { time: 180, patience: 32 }, 3: { time: 180, patience: 48 }, 4: { time: 180, patience: 45 }, 5: { time: 180, patience: 45 }, 6: { time: 150, patience: 30 } };
+const TURBO_LAST = 0.25; // letzte 25 % des Tages: Turbo-Besucher
+const TOOLS = { hb: 1, dt: 2, ts: 3, crl: 4 };
+const CAT_NAMES = { valid: 'Gültige Zertifikate', name: 'Name', date: 'Gültigkeit', chain: 'Kette', issuer: 'Aussteller', revoked: 'Sperrliste', eku: 'Verwendungszweck', special: 'Spezial (JPG)' };
+
+/* ---------- Spielzustand ---------- */
+const S = {
+  name: '', seed: pSeed != null ? pSeed : Math.floor(Math.random() * 1e9), day: pDay, startDay: pDay, attempt: 0,
+  passed: {}, stats: {}, maxDay: pDay, finished: false, muted: store.get('dinms_muted', false), puny: false, tab: 'hb', saved: false
+};
+S.game = C.makeGame(S.seed);
+let D = null; // aktueller Tag
+let loopId = null;
+
+/* ---------- Sound (WebAudio) ---------- */
+const Snd = {
+  ac: null,
+  init() { if (this.ac) return; try { const A = window.AudioContext || window.webkitAudioContext; if (A) this.ac = new A(); } catch (e) { this.ac = null; } },
+  tone(f, dur, type, vol, delay, f2) {
+    if (S.muted || !this.ac) return;
+    try {
+      const t = this.ac.currentTime + (delay || 0); const o = this.ac.createOscillator(); const g = this.ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(this.ac.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) { /* ignorieren */ }
+  },
+  knock() { this.tone(140, .08, 'square', .12, 0, 90); this.tone(140, .08, 'square', .12, .14, 90); },
+  ok() { this.tone(660, .1, 'triangle', .14); this.tone(990, .14, 'triangle', .14, .09); },
+  half() { this.tone(520, .12, 'triangle', .12); this.tone(440, .16, 'triangle', .12, .1); },
+  no() { this.tone(180, .25, 'sawtooth', .1, 0, 120); },
+  leak() { for (let i = 0; i < 3; i++) { this.tone(880, .15, 'square', .1, i * .3, 440); this.tone(440, .15, 'square', .1, i * .3 + .15, 880); } },
+  event() { [0, .12, .24].forEach((d, i) => this.tone(700 + i * 150, .09, 'sine', .14, d)); },
+  ring() { for (let i = 0; i < 2; i++) { this.tone(1200, .25, 'sine', .08, i * .5); this.tone(1500, .25, 'sine', .06, i * .5); } }
+};
+function setMute(m) {
+  S.muted = m; store.set('dinms_muted', m);
+  $('#btn-mute1').textContent = m ? '🔇 Ton aus' : '🔊 Ton an';
+  $('#btn-mute2').textContent = m ? '🔇' : '🔊';
+}
+
+/* ---------- Bildschirme ---------- */
+function show(id) {
+  ['scr-start', 'scr-intro', 'scr-game', 'scr-eval', 'scr-end'].forEach(s => $('#' + s).classList.toggle('hidden', s !== id));
+  S.screen = id; window.scrollTo(0, 0);
+}
+
+/* ======================= TEXTE ======================= */
+const INTRO = {
+  1: { title: 'Tag 1 – Wer bist du eigentlich?', tag: 'NEUE REGEL: NAME',
+    text: 'Willkommen zur Nachtschicht! Ab heute sind Sie der Browser. Webseiten klopfen an und halten Ihnen ihren Ausweis hin – das <b>Zertifikat</b>. Heute zählt nur eine Frage: <b>Passt der Name?</b> Die Adresse aus der Adresszeile muss im <b>CN</b> oder in der <b>SAN-Liste</b> stehen. Klingt easy? Die Fakes sind leider nicht dumm.<br><br>⏰ <b>Wichtig:</b> Die Schicht spielt in der Zukunft – Ende Februar <b>2028</b>. Es zählt immer das <b>Spieldatum</b> (oben in der Leiste), nicht das echte Datum. Daten wie „Gültig ab 2027“ sind also völlig normal. Heute müssen Sie die Daten aber noch gar nicht prüfen – das kommt an Tag 2.',
+    ex: [['www.bsevita.at', '*.bsevita.at', true, 'Wildcard deckt genau eine Ebene ab – www passt.'],
+      ['bsevita.at', '*.bsevita.at', false, 'Die Wildcard deckt nur Subdomains ab, nicht die Domain selbst.'],
+      ['a.b.bsevita.at', '*.bsevita.at', false, 'Zwei Ebenen davor – zu viel für eine Wildcard.'],
+      ['bsevita.at', 'bsevlta.at', false, 'l statt i. Tippfehler-Domains sind der Klassiker (auch rn/m, 0/o, 1/l).'],
+      ['bsevita.at', 'bsevita.at.evil.example', false, 'Gehört zu evil.example – der Anfang ist nur Deko.'],
+      ['bsevita.at', 'bsevitá.at', false, 'Genau hinschauen: „á“ statt „a“. Doppelgänger-Buchstaben sind ein Homograph-Angriff. Die 🔍 Punycode-Lupe entlarvt sie: xn--bsevit-uta.at']],
+    tools: '📖 Handbuch · 🔍 Punycode-Lupe · Ticker' },
+  2: { title: 'Tag 2 – Ablaufdatum, Baby', tag: 'NEUE REGEL: GÜLTIGKEIT',
+    text: 'Zertifikate sind wie Milch: Sie laufen ab. Prüfen Sie <b>Gültig ab</b> und <b>Gültig bis</b> gegen das heutige <b>Spieldatum</b> (oben in der Leiste und im Werkzeug 📅 Datum – nicht das echte Datum!). <b>Die Uhrzeit zählt!</b> Und weil Zertifikate aus aller Welt kommen, wechseln die Formate: <code>TT.MM.JJJJ</code> und <code>JJJJ-MM-TT</code>. Fun Fact: Heute ist Schalttag. Den 29.02. gibt es wirklich.',
+    ex: [['Heute: 29.02.2028 14:37', 'Gültig bis 2028-02-29 12:00', false, 'Seit zweieinhalb Stunden abgelaufen. „Nur ganz kurz“ zählt nicht.'],
+      ['Heute: 29.02.2028 14:37', 'Gültig ab 29.02.2028 18:00', false, 'Noch nicht gültig – ein Zertifikat aus der Zukunft.'],
+      ['Heute: 29.02.2028 14:37', 'Gültig bis 29.02.2028 23:59', true, 'Läuft heute ab, aber erst heute Nacht. Passt.']],
+    tools: 'NEU: 📅 Datum' },
+  3: { title: 'Tag 3 – Die Kette der Wahrheit', tag: 'NEUE REGELN: KETTE + AUSSTELLER',
+    text: 'Ein Zertifikat ist nur so gut wie die, die dafür bürgen. Die Kette: <b>Webseite → Intermediate → Root</b> (im Trust Store).<br>① „Ausgestellt von“ (Webseite) = „Ausgestellt für“ (Intermediate)<br>② Authority Key ID (Webseite) = Subject Key ID (Intermediate)<br>③ Intermediate gültig<br>④ „Ausgestellt von“ (Intermediate) steht im 🏛 Trust Store <b>und</b> Authority Key ID (Intermediate) = Key ID im Trust Store.<br>①–③ kaputt oder Intermediate fehlt → <b>Kette fehlerhaft</b>. ④ kaputt oder selbstsigniert → <b>Aussteller nicht vertrauenswürdig</b>.',
+    ex: [['Leaf AKI 4F:A2:19:C3:…', 'Intermediate SKI 4F:A2:19:C8:…', false, 'Ein einziges Hex-Zeichen anders = Kette fehlerhaft. Zeichen für Zeichen vergleichen!'],
+      ['Intermediate: Ausgestellt von „Alpen Root CA“', 'Trust Store: „Alpen Root CA“, aber andere Key ID', false, 'Name stimmt, Schlüssel nicht → Fälschung → Aussteller nicht vertrauenswürdig.'],
+      ['Ausgestellt für: shop.at', 'Ausgestellt von: shop.at', false, 'Selbstsigniert. „Ich bürge für mich selbst“ – nice try.']],
+    tools: 'NEU: 🏛 Trust Store · Achtung, der Chef ruft heute evtl. an.' },
+  4: { title: 'Tag 4 – Die schwarze Liste', tag: 'NEUE REGEL: SPERRLISTE',
+    text: 'Manche Zertifikate wurden zurückgezogen – gestohlen, verloren, peinlich. Deren <b>Seriennummern</b> stehen auf der ⛔ Sperrliste (CRL). Vergleichen Sie die Seriennummer der Webseite Zeichen für Zeichen – „fast gleich“ ist nicht gesperrt. Und: <b>Meldungen im Ticker gelten sofort.</b> Wenn eine CA kompromittiert wird, fliegt sie aus dem Trust Store.',
+    ex: [['Seriennummer 3A:7F:0C:91:…', 'Sperrliste: 3A:7F:0C:91:… (identisch)', false, 'Gesperrt. Tschüss.'],
+      ['Seriennummer 3A:7F:0C:97:…', 'Sperrliste: 3A:7F:0C:91:…', true, 'Ähnlich ist nicht gleich – nicht gesperrt (sofern sonst alles passt).']],
+    tools: 'NEU: ⛔ Sperrliste · Ticker-Eilmeldungen beachten!' },
+  5: { title: 'Tag 5 – Wofür bist du eigentlich da?', tag: 'NEUE REGEL: VERWENDUNGSZWECK',
+    text: 'Ein Führerschein ist ein super Ausweis – aber kein Reisepass. Genauso bei Zertifikaten: Für Webseiten muss der <b>Verwendungszweck</b> „<b>Serverauthentifizierung</b>“ enthalten. Code-Signing-, S/MIME- (E-Mail-) oder Client-Zertifikate können sonst perfekt aussehen – trotzdem: Tür zu.',
+    ex: [['Verwendungszweck: Codesignatur', 'sonst alles perfekt', false, 'Falscher Verwendungszweck.'],
+      ['Verwendungszweck: Serverauthentifizierung, Clientauthentifizierung', 'sonst alles perfekt', true, 'Zusätzliche Zwecke sind okay, solange Serverauthentifizierung dabei ist.']],
+    tools: 'Alle Werkzeuge freigeschaltet.' },
+  6: { title: 'Tag 6 – Finale: Samstagsschicht', tag: 'ALLE REGELN · WENIGER ZEIT',
+    text: 'Samstag, der Chef ist im Wellnesshotel, und das Internet dreht durch. Alle Regeln gelten, die Webseiten sind ungeduldiger, die Schicht ist kürzer und die Twists kommen Schlag auf Schlag. Bleiben Sie cool. Fakten, nicht Gefühle. Sie schaffen das.',
+    ex: [], tools: 'Alle Werkzeuge · Ticker im Auge behalten!' }
+};
+
+const RULES = [
+  { day: 1, t: '§1 Name', h: 'Die Adresse aus der Adresszeile muss <b>exakt</b> im <b>CN</b> oder in der <b>SAN-Liste</b> stehen (Groß/klein egal).<br>Wildcard <code>*.domain.at</code> = genau <b>eine</b> Ebene: <code>www.domain.at</code> ✔ · <code>domain.at</code> ✘ · <code>a.b.domain.at</code> ✘.<br>Fallen: Tippfehler (rn/m, 0/o, 1/l), Subdomain-Tricks (<code>domain.at.evil.example</code> gehört evil.example), Doppelgänger-Buchstaben wie <code>á ë ö ı ł</code> → 🔍 Lupe zeigt <code>xn--…</code>.' },
+  { day: 2, t: '§2 Gültigkeit', h: '<code>Gültig ab ≤ jetzt ≤ Gültig bis</code> – mit Uhrzeit! Formate <code>TT.MM.JJJJ</code> und <code>JJJJ-MM-TT</code>. Gilt für das Webseiten-Zertifikat. (Abgelaufenes Intermediate → §3.)' },
+  { day: 3, t: '§3 Kette', h: '① Webseite „Ausgestellt von“ = Intermediate „Ausgestellt für“<br>② Webseite Authority Key ID = Intermediate Subject Key ID<br>③ Intermediate ist gültig<br>Intermediate fehlt oder ①–③ verletzt → <b>Kette fehlerhaft</b>.' },
+  { day: 3, t: '§4 Aussteller', h: 'Intermediate „Ausgestellt von“ steht im 🏛 Trust Store <b>und</b> Intermediate Authority Key ID = Key ID im Trust Store. Unbekannte Root, Key-ID-Fälschung oder <b>selbstsigniert</b> (Ausgestellt von = Ausgestellt für, kein Intermediate) → <b>Aussteller nicht vertrauenswürdig</b>.' },
+  { day: 4, t: '§5 Sperrliste', h: 'Seriennummer der Webseite steht auf der ⛔ Sperrliste → <b>Gesperrt</b>. Zeichen für Zeichen vergleichen. Ticker-Meldungen gelten ab sofort.' },
+  { day: 5, t: '§6 Verwendungszweck', h: 'Muss „<b>Serverauthentifizierung</b>“ enthalten. Zusätzliche Zwecke sind okay. Codesignatur, S/MIME, nur Client → <b>Falscher Verwendungszweck</b>.' }
+];
+
+const FLAVOR = [
+  'Kaffeemaschine im Serverraum verlangt Zertifikat – Lehrling verweigert.',
+  'Studie: 87 % aller Phishing-Seiten sagen „Vertrau mir, Bro“.',
+  'Praktikant ersetzt „passwort123“ durch „passwort1234“ – Sicherheitslage entspannt sich.',
+  'WLAN in der Werkstatt wieder online. Niemand weiß, warum.',
+  'Neue Phishing-Welle mit Tippfehler-Domains: rn ist nicht m!',
+  'Wetter: heiter bis verschlüsselt, am Nachmittag vereinzelt Zertifikatsfehler.',
+  'Root-CA feiert Jubiläum – Torte mit 2048 Bit.',
+  'Experten: „Die Sprechblase lügt öfter als das Zertifikat.“',
+  'Gerücht: Wildcards decken angeblich alles ab. Faktencheck: FALSCH.',
+  'Schulbuffet akzeptiert ab sofort Leberkässemmeln als zweiten Faktor.',
+  'Homograph-Alarm: „bsëvita.at“ ist nicht „bsevita.at“ – Pünktchen zählen!',
+  'Influencer:in verkauft „Zertifikat-Detox-Tee“. Bitte nicht kaufen.',
+  'Drucker im 2. Stock fordert Root-Rechte. Antrag abgelehnt.',
+  'Lehrling fragt: „Ist Self-Signed eh wie Selfie?“ – Ja. Nur weniger vertrauenswürdig.',
+  'Breaking: Cookie-Banner bekommt eigenen Cookie-Banner.'
+];
+const EVENTS = {
+  addCompany: { kind: 'call', title: 'Der Chef ruft an', ticker: '📞 Chef: TLS-Inspection aktiv – „Hinterhuber Firewall Root“ jetzt im Trust Store!',
+    text: '„Servus! Kurze Info: Wir haben jetzt <b>TLS-Inspection</b> auf der Firewall. Unsere Firmen-CA <b>„Hinterhuber Firewall Root“</b> ist ab sofort im Trust Store. Was die signiert, ist ab jetzt in Ordnung. Passt? Passt. Baba!“', btn: 'Passt, Chef!' },
+  removeDonau: { kind: 'alert', title: 'EILMELDUNG', ticker: '🚨 CA „Donau Trust“ kompromittiert – ab sofort misstrauen! Aus dem Trust Store entfernt.',
+    text: 'CA <b>„Donau Trust“</b> kompromittiert! Der private Schlüssel ist im Darknet um 3,50 € aufgetaucht. <b>Ab sofort misstrauen</b> – Donau Trust wurde aus dem Trust Store entfernt.', btn: 'Verstanden' },
+  crlAdd: { kind: 'alert', title: 'Neue Sperrliste', ticker: '📋 Sperrliste aktualisiert: 3 neue Seriennummern (markiert mit NEU).',
+    text: 'Die Sperrliste wurde aktualisiert: <b>3 neue Seriennummern</b> sind dazugekommen (in der ⛔ Sperrliste grün markiert). Gilt ab sofort.', btn: 'Verstanden' },
+  removeCompany: { kind: 'call', title: 'Der Chef ruft schon wieder an', ticker: '📞 Chef: TLS-Inspection wieder aus – Firmen-CA aus dem Trust Store entfernt!',
+    text: '„Ja, ich nochmal, aus dem Whirlpool. Der Datenschutz hat sich beschwert – <b>TLS-Inspection ist wieder aus</b>. Die Firmen-CA <b>„Hinterhuber Firewall Root“ fliegt aus dem Trust Store</b>. Sorry, Hackn is Hackn.“', btn: 'Okay, Chef …' },
+  removePannonia: { kind: 'alert', title: 'EILMELDUNG', ticker: '🚨 „Pannonia Sign Root“ kompromittiert – sofort misstrauen!',
+    text: '<b>„Pannonia Sign Root“</b> hat versehentlich den privaten Schlüssel als Story auf Instagram gepostet. Sheesh. <b>Sofort misstrauen</b> – aus dem Trust Store entfernt.', btn: 'Verstanden' }
+};
+
+/* ======================= START ======================= */
+function renderStart() {
+  const lines = ['> boot nachtschicht.sys …… OK', '> lade trust_store.db …… OK', '> kaffee.exe …… WARNUNG: leer', '> warte auf Webseiten …'];
+  $('#boot').textContent = lines.join('\n');
+  const hs = store.get('dinms_highscores', []);
+  if (hs.length) {
+    $('#hs-list').innerHTML = '<table class="hs"><tr><th>#</th><th>Name</th><th>Punkte</th><th>Tag</th></tr>' +
+      hs.slice(0, 8).map((h, i) => `<tr><td>${i + 1}</td><td>${esc(h.name)}</td><td class="mono">${h.score}</td><td>${h.day}</td></tr>`).join('') + '</table>';
+  }
+  if (TEACHER) {
+    const ti = $('#teacher-info'); ti.classList.remove('hidden');
+    ti.innerHTML = `🧑‍🏫 Lehrermodus aktiv: Start bei <b>Tag ${pDay}</b> · Seed <b class="mono">${S.seed}</b>${pTime ? ` · Tageslänge <b>${pTime} s</b>` : ''}`;
+  }
+  $('#inp-name').value = store.get('dinms_name', '');
+  setMute(S.muted);
+  show('scr-start');
+  setTimeout(() => $('#inp-name').focus(), 50);
+}
+function startGame() {
+  const n = $('#inp-name').value.trim();
+  if (!n) { $('#inp-name').focus(); $('#inp-name').placeholder = 'Bitte Namen eingeben!'; $('#inp-name').classList.add('flash'); setTimeout(() => $('#inp-name').classList.remove('flash'), 600); return; }
+  S.name = n; store.set('dinms_name', n); $('#inp-name').blur();
+  Snd.init();
+  showIntro();
+}
+
+/* ======================= INTRO ======================= */
+function showIntro() {
+  const I = INTRO[S.day];
+  const ex = I.ex.map(e => `<div class="row"><span>${esc(e[0])}</span><span>→ ${esc(e[1])}</span><span class="${e[2] ? 'ok' : 'bad'}">${e[2] ? '✔ annehmen' : '✘ ablehnen'}</span><span class="why">${esc(e[3])}</span></div>`).join('');
+  $('#intro-box').innerHTML = `<span class="tag">${esc(I.tag)}</span><h2>${esc(I.title)}</h2>
+    <p>${I.text}</p>${ex ? '<div class="ex">' + ex + '</div>' : ''}
+    <p class="tools-unlocked">🧰 ${esc(I.tools)}</p>
+    <p class="muted">Schichtdauer: ${fmtClock(dayTime())} · Ab ${MAX_LEAKS} Datenlecks ist der Tag verloren · Mindestens ${MIN_CORRECT} richtige Entscheidungen zum Bestehen.${S.attempt ? ' · Versuch ' + (S.attempt + 1) : ''}</p>
+    <div class="btnrow"><button class="btn primary" id="btn-go">▶ Schicht beginnen <kbd>Enter</kbd></button></div>`;
+  $('#btn-go').onclick = startDay;
+  show('scr-intro');
+}
+function dayTime() { return pTime || DAYCFG[S.day].time; }
+function fmtClock(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+/* ======================= TAG ======================= */
+function startDay() {
+  const cfg = DAYCFG[S.day];
+  const total = dayTime(), scale = total / 180;
+  const plan = C.dayPlan(S.day);
+  const ctx = C.makeDay(S.game, S.day, S.attempt);
+  D = {
+    ctx, total, timeLeft: total, elapsed: 0, patienceBase: cfg.patience, score: 0, leaks: 0, tickets: 0, correct: 0, log: [],
+    visitor: null, patience: 1, patienceLeft: 1, idx: 0, busy: true, running: true, paused: false, last: performance.now(),
+    featured: plan.featured.map(f => ({ at: f[0], type: f[1] })), inject: [],
+    events: plan.events.map(e => Object.assign({}, e, { t: e.t * scale, fired: false })), pending: [], retryCount: 0, retry: null,
+    nextFlavor: 6, decidedAt: 0
+  };
+  S.maxDay = Math.max(S.maxDay, S.day);
+  S.tab = 'hb'; S.puny = false;
+  $('#btn-puny').classList.remove('on');
+  hideReasons();
+  show('scr-game');
+  renderTabs(); renderPanel(); updateHUD();
+  tickerQueue.length = 0;
+  tickerPush('Schicht ' + S.day + ' beginnt. ' + (S.day >= 2 ? 'Heute ist ' + C.WEEKDAYS[new Date(ctx.now).getUTCDay()] + ', ' + C.fmtDate(ctx.now, 'de') + '. ' : '') + 'Viel Erfolg, ' + S.name + '!', 'warn');
+  if (loopId) clearInterval(loopId);
+  loopId = setInterval(tick, 100);
+  nextVisitor();
+}
+
+function tick() {
+  if (!D) return;
+  const t = performance.now(); const dt = Math.min(0.5, (t - D.last) / 1000); D.last = t;
+  if (!D.running || D.paused) return;
+  D.timeLeft -= dt; D.elapsed += dt;
+  for (const e of D.events) if (!e.fired && D.elapsed >= e.t) { e.fired = true; if (D.paused) D.pending.push(e); else fireEvent(e); }
+  if (D.paused) return;
+  if (D.visitor && !D.busy) {
+    D.patienceLeft -= dt;
+    if (D.patienceLeft <= 0) decide('timeout');
+  }
+  if (D.elapsed > D.nextFlavor && !tickerBusy()) { D.nextFlavor = D.elapsed + 14; tickerPush(FLAVOR[Math.floor(Math.random() * FLAVOR.length)]); }
+  if (D.timeLeft <= 0) { D.timeLeft = 0; updateHUD(); endDay('time'); return; }
+  updateHUD();
+}
+
+/* Ereignisse gelten sofort – auch für den Besucher, der gerade vor der Tür steht */
+function fireEvent(e) {
+  C.applyEvent(D.ctx, e.type);
+  if (D.visitor && !D.busy) D.visitor.tags.eventDuring = true;
+  (e.inject || []).forEach((t, i) => D.inject.push({ at: D.idx + 1 + i * 2, type: t }));
+  hideReasons(); renderPanel(); renderTabs();
+  showEvent(e.type, () => { if (D && D.running && D.pending.length) fireEvent(D.pending.shift()); });
+}
+function isTurbo() {
+  if (D.timeLeft <= D.total * TURBO_LAST) return true;
+  return S.day === 6 && D.ctx.rng.chance(0.2);
+}
+
+function nextVisitor() {
+  if (!D || !D.running) return;
+  const turbo = isTurbo();
+  let v = null;
+  if (D.retry && D.idx >= D.retry.at) { v = C.makeRetry(D.ctx, D.retry.v); D.retry = null; }
+  if (!v) { const i = D.inject.findIndex(x => x.at <= D.idx); if (i >= 0) v = C.genFeatured(D.ctx, D.inject.splice(i, 1)[0].type, { turbo }); }
+  if (!v) { const i = D.featured.findIndex(x => x.at <= D.idx); if (i >= 0) v = C.genFeatured(D.ctx, D.featured.splice(i, 1)[0].type, { turbo }); }
+  if (!v) v = C.genVisitor(D.ctx, { turbo });
+  v.turbo = turbo;
+  D.visitor = v;
+  D.patience = D.patienceBase * (turbo ? 0.5 : 1); D.patienceLeft = D.patience;
+  D.busy = false;
+  renderVisitor(v, true);
+  Snd.knock();
+}
+
+/* ---------- Entscheidung ---------- */
+function decide(action, reason) {
+  if (!D || !D.running || D.busy || !D.visitor || D.paused) return;
+  D.busy = true; hideReasons();
+  const v = D.visitor; const r = C.validate(v, D.ctx);
+  let outcome, pts;
+  if (action === 'timeout') { outcome = 'timeout'; pts = PTS.timeout; D.tickets++; }
+  else if (action === 'accept') { if (r.valid) { outcome = 'ok'; pts = PTS.ok; } else { outcome = 'leak'; pts = PTS.leak; D.leaks++; } }
+  else { if (r.valid) { outcome = 'ticket'; pts = PTS.ticket; D.tickets++; } else if (r.reasons.indexOf(reason) >= 0) { outcome = 'ok'; pts = PTS.ok; } else { outcome = 'wrongReason'; pts = PTS.wrongReason; } }
+  if (outcome === 'ok' && v.turbo) pts += PTS.turboBonus;
+  D.score += pts; if (outcome === 'ok') D.correct++;
+  D.log.push({ n: D.idx + 1, v, r, action, reason, outcome, pts, snapshot: snapshot() });
+  // Statistik
+  const cat = r.valid ? 'valid' : (v.kind === 'jpg' ? 'special' : r.reasons[0]);
+  const st = S.stats[cat] || (S.stats[cat] = { n: 0, ok: 0, reasonOk: 0 });
+  st.n++;
+  if ((r.valid && action === 'accept') || (!r.valid && action === 'reject')) st.ok++;
+  if (outcome === 'ok') st.reasonOk++;
+  // verzweifelte Webseite versucht es nochmal
+  if (action === 'reject' && !r.valid && v.kind === 'cert' && !v.tags.retry && D.retryCount < 2 && D.ctx.rng.chance(0.4)) {
+    D.retry = { at: D.idx + 1 + (D.ctx.rng.chance(0.5) ? 1 : 0), v }; D.retryCount++;
+  }
+  D.idx++;
+  feedback(outcome, pts, r, v, reason);
+  const vis = $('#visitor .vwrap');
+  if (vis) vis.className = 'vwrap ' + (action === 'accept' ? 'visitor leave-ok' : 'visitor leave-no');
+  $('#addr-lock').textContent = action === 'accept' ? '🔒' : '⛔';
+  updateHUD();
+  if (D.leaks >= MAX_LEAKS) { setTimeout(() => endDay('leaks'), 1100); return; }
+  setTimeout(() => { if (D && D.running) nextVisitor(); }, 900);
+}
+function snapshot() { return { trust: D.ctx.trustStore.map(x => x.name), crlN: D.ctx.crl.length }; }
+
+function feedback(outcome, pts, r, v, reason) {
+  let cls, title, sub = '';
+  const rl = r.reasons.map(c => C.CAT_LABEL[c]);
+  if (outcome === 'ok') { cls = 'ok'; title = '✔ Richtig! +' + pts; if (v.turbo) sub = 'Turbo-Bonus inklusive.'; Snd.ok(); }
+  else if (outcome === 'wrongReason') { cls = 'half'; title = '½ Richtig abgelehnt, aber falscher Grund (+' + pts + ')'; sub = 'Richtig wäre: ' + (r.anyReason ? 'egal' : rl.join(' oder ')); Snd.half(); }
+  else if (outcome === 'ticket') { cls = 'bad'; title = '🎫 Support-Ticket! ' + pts; sub = v.tags.sus ? 'Das Zertifikat war einwandfrei. Der Browser prüft Fakten, nicht Gefühle.' : 'Das Zertifikat war gültig. ' + (r.notes[0] || ''); Snd.no(); }
+  else if (outcome === 'leak') { cls = 'bad'; title = '💥 DATENLECK! ' + pts; sub = r.details[0] ? r.details[0].msg : ''; Snd.leak(); $('#scr-game').classList.add('flash'); setTimeout(() => $('#scr-game').classList.remove('flash'), 500); }
+  else { cls = 'bad'; title = '⌛ Zu langsam! ' + pts + ' (Support-Ticket)'; sub = 'Die Webseite ist beleidigt abgezogen.'; Snd.no(); }
+  const el = document.createElement('div'); el.className = 'toast ' + cls; el.innerHTML = esc(title) + (sub ? '<small>' + esc(sub) + '</small>' : '');
+  const box = $('#toast'); box.innerHTML = ''; box.appendChild(el);
+  clearTimeout(feedback.t); feedback.t = setTimeout(() => { box.innerHTML = ''; }, outcome === 'ok' ? 1300 : 3200);
+}
+
+/* ---------- Tagesende ---------- */
+function endDay(why) {
+  if (!D || !D.running) return;
+  D.running = false; clearInterval(loopId); loopId = null; hideReasons(); closeOverlay(); $('#toast').innerHTML = '';
+  const passed = why === 'time' && D.leaks < MAX_LEAKS && D.correct >= MIN_CORRECT;
+  D.passed = passed; D.why = why;
+  if (passed) S.passed[S.day] = Math.max(S.passed[S.day] == null ? -1e9 : S.passed[S.day], D.score);
+  renderEval();
+}
+function totalScore() { return Object.keys(S.passed).reduce((a, k) => a + S.passed[k], 0); }
+
+/* ======================= RENDER: SPIEL ======================= */
+function updateHUD() {
+  if (!D) return;
+  $('#hud-day').textContent = 'Tag ' + S.day + (S.day === 6 ? ' · Finale' : '');
+  $('#hud-date b').textContent = C.WEEKDAYS[new Date(D.ctx.now).getUTCDay()].slice(0, 2) + ', ' + C.fmtDate(D.ctx.now, 'de');
+  $('#hud-date-hint').textContent = S.day < 2 ? 'Spielzeit · zählt ab Tag 2' : 'Spielzeit';
+  const tm = $('#hud-timer'); tm.querySelector('b').textContent = fmtClock(D.timeLeft);
+  tm.classList.toggle('warn', D.timeLeft <= 60 && D.timeLeft > 20); tm.classList.toggle('crit', D.timeLeft <= 20);
+  $('#hud-score').textContent = D.score; $('#hud-total').textContent = totalScore() + (D.running ? D.score : 0);
+  $('#hud-tickets').textContent = D.tickets;
+  document.querySelectorAll('.leaks span').forEach((s, i) => s.classList.toggle('on', i < D.leaks));
+  const p = Math.max(0, D.patienceLeft / D.patience);
+  const pb = $('#patience'); pb.querySelector('i').style.width = (p * 100) + '%'; pb.classList.toggle('low', p < 0.3);
+  $('#pat-txt').textContent = D.busy ? '' : Math.ceil(Math.max(0, D.patienceLeft)) + ' s';
+}
+
+function avatarSVG(v) {
+  const h = v.hue; const f = v.face;
+  const eye = f === 0 ? `<circle cx="45" cy="49" r="6"/><circle cx="75" cy="49" r="6"/>` : f === 1 ? `<rect x="38" y="44" width="14" height="9" rx="2"/><rect x="68" y="44" width="14" height="9" rx="2"/>` : `<path d="M38 53 L45 44 L52 53 M68 53 L75 44 L82 53" stroke="hsl(${h},100%,65%)" stroke-width="4" fill="none"/>`;
+  const mouth = v.tags && v.tags.sus ? `<path d="M44 84 L52 80 L60 84 L68 80 L76 84" stroke="hsl(${h},80%,72%)" stroke-width="3" fill="none"/>` : `<path d="M45 80 Q60 ${v.turbo ? 74 : 90} 75 80" stroke="hsl(${h},80%,72%)" stroke-width="3" fill="none"/>`;
+  return `<svg class="bot" viewBox="0 0 120 140" aria-hidden="true">
+    <line x1="60" y1="18" x2="60" y2="6" stroke="#8899aa" stroke-width="3"/><circle class="ant" cx="60" cy="6" r="4" fill="hsl(${h},90%,60%)"/>
+    <rect x="15" y="18" width="90" height="112" rx="14" fill="hsl(${h},32%,26%)" stroke="hsl(${h},60%,55%)" stroke-width="3"/>
+    <rect x="27" y="32" width="66" height="36" rx="8" fill="#05080c"/>
+    <g class="eyes" fill="hsl(${h},100%,65%)">${eye}</g>${mouth}
+    <rect x="27" y="98" width="66" height="6" rx="2" fill="#0007"/><rect x="27" y="110" width="66" height="6" rx="2" fill="#0007"/>
+    <circle cx="86" cy="101" r="2.2" fill="#3dff8f"/><circle cx="86" cy="113" r="2.2" fill="#ffb020"/>
+  </svg>`;
+}
+function nameHTML(n) {
+  const puny = S.puny && !C.isAscii(n) ? `<span class="puny">🔍 ${esc(C.toAscii(n))}</span>` : (S.puny ? '' : '');
+  return esc(n) + puny;
+}
+function certHTML(c, role, mini) {
+  if (!c) return '';
+  const dateFmt = (ms, f) => esc(C.fmtDate(ms, f));
+  return `<div class="cert ${role}${mini ? ' mini' : ''}">
+    <div class="cert-head"><span class="chip"></span><div><div class="ct">${role === 'leaf' ? 'SERVER-ZERTIFIKAT' : 'INTERMEDIATE (ZWISCHEN-CA)'}</div><div class="cs">X.509 · ${role === 'leaf' ? 'Ausweis der Webseite' : 'bürgt für die Webseite'}</div></div><div class="holo"></div></div>
+    <dl>
+      <dt>Ausgestellt für (CN)</dt><dd>${nameHTML(c.cn)}</dd>
+      ${role === 'leaf' ? `<dt>Alternative Namen (SAN)</dt><dd>${c.san.map(s => `<span class="san">${nameHTML(s)}</span>`).join('')}</dd>` : ''}
+      <dt>Ausgestellt von</dt><dd>${esc(c.issuer)}</dd>
+      <dt>Gültig ab</dt><dd>${dateFmt(c.nb, c.fmt.nb)}</dd>
+      <dt>Gültig bis</dt><dd>${dateFmt(c.na, c.fmt.na)}</dd>
+      <dt>Seriennummer</dt><dd class="hex">${esc(c.serial)}</dd>
+      <dt>Verwendungszweck</dt><dd>${esc(c.eku.join(', '))}</dd>
+      <dt>Subject Key ID</dt><dd class="hex">${esc(c.ski)}</dd>
+      <dt>Authority Key ID</dt><dd class="hex">${esc(c.aki)}</dd>
+    </dl></div>`;
+}
+function jpgHTML() {
+  return `<div class="jpg"><div class="img"><div class="t1">ZERTIFIKAT ✔✔</div><div class="t2">Hiermit wird bestätigt, dass diese Webseite<br>100 % ECHT ist!!!<br>gez. Ich (CEO)</div><div class="stamp">ECHT</div></div>
+    <div class="cap"><span>📎 zertifikat_echt_final2.jpg</span><span>48 KB</span></div></div>`;
+}
+function cardsHTML(v, mini) {
+  if (v.kind === 'jpg') return jpgHTML();
+  return certHTML(v.leaf, 'leaf', mini) + (v.inter ? certHTML(v.inter, 'inter', mini) : `<div class="nocert"><b>Kein Intermediate mitgeschickt</b><span>Die Webseite hat nur ihr eigenes Zertifikat dabei.</span></div>`);
+}
+function renderVisitor(v, anim) {
+  $('#visitor').innerHTML = `<div class="vwrap visitor${anim ? ' enter' : ''}">${avatarSVG(v)}${v.turbo ? '<span class="turbo-badge">⚡ TURBO</span>' : ''}</div>`;
+  const hostShow = S.puny ? C.toAscii(v.host) : v.host;
+  $('#addr-url').innerHTML = `<span class="proto">https://</span><span class="host">${esc(hostShow)}</span><span class="path">${esc(v.path)}</span>`;
+  $('#addr-lock').textContent = '⏳';
+  const who = v.tags.retry ? 'Eine bekannt wirkende Webseite' : 'Die Webseite sagt';
+  $('#speech').innerHTML = `<span class="who">${who}${v.turbo ? ' (Turbo, halbe Geduld!)' : ''}:</span>„${esc(v.speech)}“<span class="note">Sprechblase ≠ Prüfkriterium</span>`;
+  $('#cards').innerHTML = cardsHTML(v, false);
+  updateHUD();
+}
+function togglePuny() {
+  S.puny = !S.puny; $('#btn-puny').classList.toggle('on', S.puny);
+  if (D && D.visitor && !D.busy) renderVisitor(D.visitor, false);
+}
+
+/* ---------- Seitenleiste ---------- */
+function renderTabs() {
+  document.querySelectorAll('#tabs button').forEach(b => {
+    const t = b.dataset.tab; const lockDay = TOOLS[t];
+    b.disabled = S.day < lockDay; b.classList.toggle('act', S.tab === t);
+    b.title = S.day < lockDay ? 'Wird an Tag ' + lockDay + ' freigeschaltet' : '';
+  });
+}
+function setTab(t) { if (S.day < TOOLS[t]) return; S.tab = t; renderTabs(); renderPanel(); }
+function renderPanel() {
+  const P = $('#panel'); const ctx = D ? D.ctx : null; const t = S.tab;
+  if (t === 'hb') {
+    P.innerHTML = '<h3>📖 Handbuch – gültige Regeln</h3>' + RULES.filter(r => r.day <= S.day).map(r =>
+      `<div class="rule${r.day === S.day && S.day < 6 ? ' new' : ''}"><b>${r.t}</b> <span class="d">(ab Tag ${r.day})${r.day === S.day && S.day < 6 ? ' · NEU' : ''}</span><br>${r.h}</div>`).join('') +
+      `<div class="rule"><b>Immer</b><br>Es gilt das <b>Spieldatum</b> (oben in der Leiste), nicht das echte Datum. Die Sprechblase ist <b>kein</b> Prüfkriterium. Hat ein Zertifikat zwei Fehler, zählt jeder passende Grund.</div>
+       <div class="rule"><b>Gründe</b><br>${C.REASON_ORDER.map((c, i) => '<kbd>' + (i + 1) + '</kbd> ' + C.CAT_LABEL[c]).join('<br>')}</div>`;
+  } else if (t === 'dt') {
+    const d = new Date(ctx.now); const y = d.getUTCFullYear(), m = d.getUTCMonth();
+    const first = new Date(Date.UTC(y, m, 1)).getUTCDay(); const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    let cal = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<div class="h">${x}</div>`).join('');
+    for (let i = 0; i < (first + 6) % 7; i++) cal += '<div class="x"></div>';
+    for (let i = 1; i <= days; i++) cal += `<div class="${i === d.getUTCDate() ? 'td' : ''}${m === 1 && i === 29 ? ' lp' : ''}">${i}</div>`;
+    const mn = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][m];
+    P.innerHTML = `<h3>📅 Spieldatum</h3><div class="today"><div>${C.WEEKDAYS[d.getUTCDay()]}</div><div class="big">${C.fmtDate(ctx.now, 'de').split(' ')[0]}</div>
+      <div class="muted">= ${C.fmtDate(ctx.now, 'iso').split(' ')[0]}</div><div class="tm">${C.fmtTime(ctx.now)} Uhr</div></div>
+      <div style="margin-top:10px;text-align:center" class="mono">${mn} ${y}</div><div class="cal">${cal}</div>
+      <p class="muted" style="font-size:13px">2028 ist ein Schaltjahr – den 29.02. gibt es wirklich. Die Uhrzeit bleibt während der Schicht stehen (${C.fmtTime(ctx.now)}).</p>`;
+  } else if (t === 'ts') {
+    const list = ctx.trustStore.map(r => `<li><div class="n">${esc(r.name)}${r.isNew ? '<span class="badge new">NEU</span>' : ''}${r.company ? '<span class="badge firm">FIRMA</span>' : ''}</div><div class="id">${esc(r.ski)}</div></li>`).join('');
+    const rem = ctx.removed.map(r => `<li class="rm"><div class="n">${esc(r.name)}</div><div class="id">${esc(r.ski)}</div><span class="badge rm">ENTFERNT</span> <span class="muted" style="font-size:12px">${esc(r.why)}</span></li>`).join('');
+    P.innerHTML = `<h3>🏛 Trust Store (Root-CAs)</h3><p class="muted" style="margin-top:0;font-size:13px">Name <b>und</b> Key ID müssen zur „Authority Key ID“ des Intermediates passen.</p><ul class="ts">${list}${rem}</ul>`;
+  } else if (t === 'crl') {
+    const nw = ctx.newCrl || [];
+    P.innerHTML = `<h3>⛔ Sperrliste (CRL)</h3><p class="muted" style="margin-top:0;font-size:13px">Gesperrte Seriennummern. Zeichen für Zeichen vergleichen!</p><ul class="crl">${ctx.crl.map(s => `<li class="${nw.indexOf(s) >= 0 ? 'nw' : ''}">${esc(s)}${nw.indexOf(s) >= 0 ? '<span class="badge new">NEU</span>' : ''}</li>`).join('')}</ul>`;
+  }
+}
+
+/* ---------- Ablehnungsgründe ---------- */
+function showReasons() {
+  if (!D || D.busy || D.paused) return;
+  $('#reason-btns').innerHTML = C.REASON_ORDER.map((c, i) => `<button data-r="${c}"><kbd>${i + 1}</kbd>${esc(C.CAT_LABEL[c])}</button>`).join('');
+  $('#reason-btns').querySelectorAll('button').forEach(b => b.onclick = () => decide('reject', b.dataset.r));
+  $('#reasons').classList.remove('hidden');
+}
+function hideReasons() { $('#reasons').classList.add('hidden'); }
+function reasonsOpen() { return !$('#reasons').classList.contains('hidden'); }
+
+/* ---------- Ticker ---------- */
+const tickerQueue = [];
+let tickerCur = null;
+function tickerBusy() { return !!tickerCur || tickerQueue.length > 0; }
+function tickerPush(msg, level, urgent) {
+  const item = { msg, level: level || '' };
+  if (urgent) { tickerQueue.unshift(item); runTicker(true); } else { tickerQueue.push(item); if (!tickerCur) runTicker(); }
+}
+function runTicker(force) {
+  if (tickerCur && !force) return;
+  const it = tickerQueue.shift(); const el = $('#ticker');
+  if (!it) { tickerCur = null; el.className = 'tm'; el.textContent = ''; return; }
+  tickerCur = it;
+  el.className = 'tm'; el.textContent = '+++ ' + it.msg + ' +++';
+  void el.offsetWidth;
+  const dur = Math.max(9, (it.msg.length + 400) / 38);
+  el.style.setProperty('--dur', dur + 's');
+  el.className = 'tm run ' + it.level;
+}
+$('#ticker').addEventListener('animationend', () => { tickerCur = null; runTicker(); });
+
+/* ---------- Ereignis-Overlay ---------- */
+function showEvent(type, cb) {
+  const E = EVENTS[type]; if (!E) { cb(); return; }
+  D.paused = true;
+  if (E.kind === 'call') Snd.ring(); else Snd.event();
+  tickerPush(E.ticker, 'alert', true);
+  const box = $('#ovbox'); box.className = 'ovbox ' + E.kind;
+  box.innerHTML = `<h3>${E.kind === 'call' ? '<span class="ring">📞</span> ' : '🚨 '}${esc(E.title)}</h3><p>${E.text}</p><div class="btnrow"><button class="btn primary" id="btn-ev">${esc(E.btn)} <kbd>Enter</kbd></button></div>`;
+  $('#overlay').classList.remove('hidden');
+  const done = () => { closeOverlay(); if (D) { D.paused = false; D.last = performance.now(); } cb(); };
+  $('#btn-ev').onclick = done; overlayAction = done;
+  setTimeout(() => { const b = $('#btn-ev'); if (b) b.focus(); }, 30);
+}
+let overlayAction = null;
+function closeOverlay() { $('#overlay').classList.add('hidden'); overlayAction = null; }
+
+/* ======================= AUSWERTUNG ======================= */
+function renderEval() {
+  const mistakes = D.log.filter(l => l.outcome !== 'ok');
+  const total = D.log.length;
+  const lab = { leak: ['💥 Datenleck', ''], ticket: ['🎫 Support-Ticket', 'tk'], wrongReason: ['½ Falscher Grund', 'half'], timeout: ['⌛ Zu langsam', 'tk'] };
+  const decTxt = l => l.action === 'accept' ? 'Angenommen' : l.action === 'timeout' ? 'Nicht entschieden (Zeit abgelaufen)' : 'Abgelehnt mit „' + C.CAT_LABEL[l.reason] + '“';
+  const rightTxt = l => l.r.valid ? 'Annehmen ✔' : 'Ablehnen ✖ – ' + (l.r.anyReason ? 'jeder Grund zählt' : l.r.reasons.map(c => '„' + C.CAT_LABEL[c] + '“').join(' oder '));
+  const items = mistakes.map(l => {
+    const L = lab[l.outcome];
+    const expl = l.r.valid ? (l.r.notes.length ? l.r.notes : ['Alle Prüfungen bestanden – dieses Zertifikat war in Ordnung.']) : l.r.details.map(d => '[' + C.CAT_LABEL[d.cat] + '] ' + d.msg);
+    if (l.v.tags.eventDuring) expl.push('Achtung: Während diese Webseite wartete, kam eine Eilmeldung – und die galt sofort.');
+    const lesson = l.v.tags.sus && l.r.valid ? '<div class="lesson">🧠 Die Sprechblase war verdächtig, das Zertifikat aber einwandfrei. <b>Der Browser prüft Fakten, nicht Gefühle.</b></div>' : '';
+    return `<div class="mist ${L[1]}"><h4>#${l.n} https://${esc(l.v.host)}${esc(l.v.path)} · ${L[0]} (${l.pts > 0 ? '+' : ''}${l.pts})</h4>
+      <div class="dec">Ihre Entscheidung: <b>${esc(decTxt(l))}</b> · Richtig: <b>${esc(rightTxt(l))}</b></div>
+      <ul>${expl.map(e => '<li>' + esc(e) + '</li>').join('')}</ul>${lesson}
+      <details><summary>Zertifikat(e) anzeigen</summary><div class="cards">${cardsHTML(l.v, true)}</div></details></div>`;
+  }).join('');
+  const why = D.why === 'leaks' ? 'Zu viele Datenlecks – die Firma ist in den Nachrichten. 📰' : D.why === 'quit' ? 'Schicht abgebrochen.' : D.correct < MIN_CORRECT ? 'Zu wenige richtige Entscheidungen (mind. ' + MIN_CORRECT + ').' : '';
+  const next = D.passed ? (S.day < 6 ? `<button class="btn primary" id="ev-next">▶ Weiter zu Tag ${S.day + 1} <kbd>Enter</kbd></button>` : `<button class="btn primary" id="ev-next">🏆 Zum Dienstzeugnis <kbd>Enter</kbd></button>`)
+    : `<button class="btn primary" id="ev-retry">↻ Tag ${S.day} wiederholen <kbd>Enter</kbd></button>`;
+  $('#eval-box').innerHTML = `<div class="cardbox"><div class="term">&gt; schichtbericht --tag ${S.day}</div>
+    <h2 style="margin:6px 0 10px">Schichtbericht Tag ${S.day}</h2>
+    <span class="verdict ${D.passed ? 'win' : 'lose'}">${D.passed ? '✔ TAG BESTANDEN' : '✘ TAG VERLOREN'}</span> <span class="muted">${esc(why)}</span>
+    <div class="stats">
+      <div class="stat"><div class="v">${D.score}</div><div class="l">Punkte heute</div></div>
+      <div class="stat"><div class="v">${D.correct}/${total}</div><div class="l">voll richtig</div></div>
+      <div class="stat"><div class="v">${D.leaks}</div><div class="l">💥 Datenlecks</div></div>
+      <div class="stat"><div class="v">${D.tickets}</div><div class="l">🎫 Support-Tickets</div></div>
+      <div class="stat"><div class="v">${D.log.filter(l => l.outcome === 'wrongReason').length}</div><div class="l">½ falscher Grund</div></div>
+      <div class="stat"><div class="v">${totalScore()}</div><div class="l">Gesamtpunkte</div></div>
+    </div>
+    <div class="btnrow">${next}<button class="btn ghost" id="ev-end">Schicht beenden → Dienstzeugnis</button></div>
+    <h3 style="margin-top:22px">${mistakes.length ? 'Fehlentscheidungen – zum Nachlernen' : '🎉 Keine einzige Fehlentscheidung. Sheesh, sauber!'}</h3>
+    ${items}</div>`;
+  const nx = $('#ev-next'), rt = $('#ev-retry');
+  if (nx) nx.onclick = () => { if (S.day < 6) { S.day++; S.attempt = 0; showIntro(); } else { S.finished = true; renderEnd(); } };
+  if (rt) rt.onclick = () => { S.attempt++; showIntro(); };
+  $('#ev-end').onclick = () => renderEnd();
+  show('scr-eval');
+}
+
+/* ======================= ENDE ======================= */
+function renderEnd() {
+  const tot = totalScore();
+  const reached = S.finished ? 'Tag 6 geschafft 🏆' : 'Tag ' + S.maxDay;
+  const order = ['valid', 'name', 'date', 'chain', 'issuer', 'revoked', 'eku', 'special'];
+  let sumN = 0, sumOk = 0;
+  const rows = order.filter(k => S.stats[k]).map(k => {
+    const s = S.stats[k]; sumN += s.n; sumOk += s.ok;
+    const pOk = Math.round(100 * s.ok / s.n), pR = Math.round(100 * s.reasonOk / s.n);
+    return `<tr><td>${CAT_NAMES[k]}</td><td class="mono">${s.n}</td><td><div class="bar"><i style="width:${pOk}%"></i></div><span class="mono">${pOk} %</span></td><td>${k === 'valid' ? '<span class="muted">–</span>' : `<div class="bar"><i style="width:${pR}%"></i></div><span class="mono">${pR} %</span>`}</td></tr>`;
+  }).join('');
+  const stamp = new Date();
+  const dstr = stamp.toLocaleDateString('de-AT') + ' ' + stamp.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' });
+  if (!S.saved && (sumN > 0)) {
+    S.saved = true;
+    const hs = store.get('dinms_highscores', []);
+    hs.push({ name: S.name || 'Anonym', score: tot, day: S.finished ? '6 ✔' : S.maxDay, date: dstr });
+    hs.sort((a, b) => b.score - a.score); store.set('dinms_highscores', hs.slice(0, 20));
+  }
+  $('#end-box').innerHTML = `<div class="cert-diploma">
+    <div class="term">&gt; dienstzeugnis --drucken</div>
+    <h2 style="margin:8px 0 4px">Dienstzeugnis TLS-Türsteher:in</h2>
+    <div class="muted">Hiermit wird bestätigt, dass</div>
+    <div class="nm">${esc(S.name || 'Anonym')}</div>
+    <div class="muted">die Nachtschicht an der TLS-Tür ${S.finished ? 'erfolgreich abgeschlossen hat.' : 'angetreten hat.'}</div>
+    <div class="stats">
+      <div class="stat"><div class="v">${tot}</div><div class="l">Gesamtpunkte (bestandene Tage)</div></div>
+      <div class="stat"><div class="v">${reached}</div><div class="l">erreicht</div></div>
+      <div class="stat"><div class="v">${sumN ? Math.round(100 * sumOk / sumN) : 0} %</div><div class="l">Trefferquote gesamt (${sumN} Besucher)</div></div>
+      <div class="stat"><div class="v">${Object.keys(S.passed).length}</div><div class="l">bestandene Tage</div></div>
+    </div>
+    <h3>Trefferquote pro Kategorie</h3>
+    ${rows ? `<table class="cattable"><tr><th>Kategorie</th><th>Besucher</th><th>richtig entschieden</th><th>mit richtigem Grund</th></tr>${rows}</table>` : '<p class="muted">Noch keine Besucher geprüft.</p>'}
+    <p class="muted" style="font-size:13px;margin-top:14px">Erstellt: ${esc(dstr)} · Start-Tag ${S.startDay} · Seed <span class="mono">${S.seed}</span> · „Das ist nicht mein Server“</p>
+    </div>
+    <div class="btnrow"><button class="btn primary" id="end-new">↻ Neues Spiel</button><span class="muted" style="align-self:center">📸 Tipp: Screenshot machen und abgeben.</span></div>`;
+  $('#end-new').onclick = () => { location.reload(); };
+  show('scr-end');
+}
+
+/* ======================= EINGABE ======================= */
+$('#btn-start').onclick = startGame;
+$('#inp-name').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); startGame(); } });
+$('#btn-mute1').onclick = () => { Snd.init(); setMute(!S.muted); };
+$('#btn-mute2').onclick = () => { Snd.init(); setMute(!S.muted); };
+$('#btn-acc').onclick = () => decide('accept');
+$('#btn-rej').onclick = () => { if (reasonsOpen()) hideReasons(); else showReasons(); };
+$('#btn-cancel').onclick = hideReasons;
+$('#btn-puny').onclick = togglePuny;
+$('#btn-quit').onclick = () => {
+  if (!D || !D.running) return;
+  if (!$('#overlay').classList.contains('hidden')) return;
+  D.paused = true; hideReasons();
+  const box = $('#ovbox'); box.className = 'ovbox alert';
+  box.innerHTML = '<h3>Schicht wirklich beenden?</h3><p>Der aktuelle Tag wird nicht gewertet. Sie kommen direkt zum Dienstzeugnis.</p><div class="btnrow"><button class="btn danger" id="q-yes">Ja, beenden</button><button class="btn" id="q-no">Weiterarbeiten <kbd>Esc</kbd></button></div>';
+  $('#overlay').classList.remove('hidden');
+  const resume = () => { closeOverlay(); D.paused = false; D.last = performance.now(); };
+  overlayAction = resume;
+  $('#q-no').onclick = resume;
+  $('#q-yes').onclick = () => { closeOverlay(); $('#toast').innerHTML = ''; D.running = false; clearInterval(loopId); D.why = 'quit'; D.passed = false; renderEnd(); };
+  setTimeout(() => $('#q-no').focus(), 30);
+};
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay' && overlayAction) overlayAction(); });
+
+document.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT' && e.target.offsetParent !== null) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (!$('#overlay').classList.contains('hidden')) { if ((k === 'enter' || k === ' ' || k === 'escape') && overlayAction) { e.preventDefault(); overlayAction(); } return; }
+  if (k === 'm') { Snd.init(); setMute(!S.muted); return; }
+  if (S.screen === 'scr-intro' && k === 'enter') { e.preventDefault(); startDay(); return; }
+  if (S.screen === 'scr-eval' && k === 'enter') { e.preventDefault(); const b = $('#ev-next') || $('#ev-retry'); if (b) b.click(); return; }
+  if (S.screen !== 'scr-game' || !D || !D.running) return;
+  if (reasonsOpen()) {
+    if (k === 'escape') { hideReasons(); return; }
+    const n = parseInt(k, 10);
+    if (n >= 1 && n <= 6) { decide('reject', C.REASON_ORDER[n - 1]); return; }
+    if (k === 'r') { hideReasons(); return; }
+    return;
+  }
+  if (k === 'a') decide('accept');
+  else if (k === 'r') showReasons();
+  else if (k === 'p') togglePuny();
+  else if (k === 'h') setTab('hb');
+  else if (k === 'd') setTab('dt');
+  else if (k === 't') setTab('ts');
+  else if (k === 's') setTab('crl');
+});
+
+/* Test-/Lehrer-Zugriff (Konsole) */
+window.__game = { S, get D() { return D; }, C, decide, endDay, nextVisitor };
+renderStart();
+})();
+</script>
+</body>
+</html>

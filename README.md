@@ -6,7 +6,11 @@ Die Spielenden sind der Browser und bewachen die Tür: Webseiten klopfen an und 
 
 ## Starten
 
-`index.html` im Browser öffnen. Eine einzige Datei, keine Installation, keine externen Bibliotheken – läuft offline.
+**Online spielen:** https://abigail14.github.io/nichmeinserver/
+
+Lehrermodus online z. B.: https://abigail14.github.io/nichmeinserver/?day=3&seed=42
+
+Offline: `index.html` im Browser öffnen. Eine einzige Datei, keine Installation, keine externen Bibliotheken – läuft offline.
 
 Steuerung: <kbd>A</kbd> Annehmen · <kbd>R</kbd> Ablehnen, dann Grund <kbd>1</kbd>–<kbd>6</kbd> · <kbd>P</kbd> Punycode-Lupe · <kbd>H</kbd> <kbd>D</kbd> <kbd>T</kbd> <kbd>S</kbd> Werkzeuge · <kbd>M</kbd> Ton
 

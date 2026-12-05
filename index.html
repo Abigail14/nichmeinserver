@@ -326,6 +326,75 @@ input.name:focus{outline:2px solid var(--green);outline-offset:1px}
 .pimg{filter:grayscale(1) contrast(1.15);background:#d8d3c4;border:1px solid #999;padding:6px;font-size:11px;font-style:italic;text-align:center;font-family:var(--sans)}
 .pimg svg{width:100%;height:auto;display:block}
 .pbody p{margin:0;font-size:16.5px;line-height:1.5;text-align:justify;hyphens:auto}
+
+/* ---------- Handy-Layout (body.mob, per JS erkannt) ---------- */
+.cswitch,.sheet-x,.q-short{display:none}
+body.mob .q-long{display:none}body.mob .q-short{display:inline}
+body.mob #scr-game{height:100vh;height:100dvh;min-height:0;grid-template-rows:auto minmax(0,1fr) auto}
+body.mob #scr-game .ticker{display:none}
+body.mob .topbar{gap:5px;padding:6px 8px;row-gap:5px}
+body.mob .topbar .pill{font-size:12px;padding:3px 7px}
+body.mob .topbar .p-total,body.mob #hud-date-hint{display:none}
+body.mob .topbar .leaks{font-size:0}
+body.mob .topbar .leaks span{width:10px;height:10px}
+body.mob .topbar .btn.small{padding:4px 8px;font-size:12px}
+body.mob .topbar .spacer{display:none}
+body.mob #hud-day{padding:3px 6px}
+body.mob .gm{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+body.mob .stage{padding:8px;overflow:auto;-webkit-overflow-scrolling:touch}
+body.mob .door{grid-template-columns:58px minmax(0,1fr);grid-template-areas:"a a" "v s" "p p";gap:8px;padding:8px;border-radius:12px}
+body.mob .dright{display:contents}
+body.mob .addr{grid-area:a;border-radius:12px;padding:8px 8px 8px 10px;flex-wrap:wrap;row-gap:4px;position:relative;z-index:1}
+body.mob .addr .url{white-space:normal;overflow-wrap:anywhere;font-size:15px;flex:1 1 100%;order:2;line-height:1.3}
+body.mob .addr .url .host{font-size:21px}
+body.mob .addr .url .proto,body.mob .addr .url .path{font-size:12px}
+body.mob .addr .lock{order:0}
+body.mob .addr .lbl{order:1;flex:1}
+body.mob .addr .lupe{order:1;padding:3px 8px;font-size:12px}
+body.mob #visitor{grid-area:v;width:58px;height:68px;align-self:center;position:relative;z-index:1}
+body.mob #visitor svg{width:58px;height:68px}
+body.mob .turbo-badge{font-size:9px;padding:1px 3px}
+body.mob .speech{grid-area:s;font-size:13.5px;padding:7px 10px;align-self:center;z-index:1}
+body.mob .speech .who,body.mob .speech .note{font-size:10px}
+body.mob .speech::before{top:50%;margin-top:-8px;border-width:8px;left:-8px}
+body.mob .dright>div:last-child{grid-area:p;position:relative;z-index:1}
+body.mob .cswitch{display:flex;gap:6px;margin-top:8px}
+body.mob .cswitch button{flex:1;border-radius:10px;padding:8px 6px;font-size:13px;font-weight:700;border:1px solid var(--line);background:#0e151d;color:var(--dim)}
+body.mob .cswitch button.act[data-c=leaf]{background:#0f6b5c;color:#fff;border-color:#16907a}
+body.mob .cswitch button.act[data-c=inter]{background:#4b2d86;color:#fff;border-color:#6c45b8}
+body.mob .cards{margin-top:8px;display:block}
+body.mob .cards[data-show=leaf] .cert.inter,body.mob .cards[data-show=leaf] .nocert,body.mob .cards[data-show=inter] .cert.leaf{display:none}
+body.mob .cert,body.mob .nocert{min-width:0;max-width:none;width:100%}
+body.mob .jpg{max-width:100%}
+body.mob .cert-head{padding:6px 10px}
+body.mob .cert-head .holo{width:28px;height:28px}
+body.mob .cert-head .chip{width:26px;height:20px}
+body.mob .cert dl{grid-template-columns:92px minmax(0,1fr);padding:4px 10px 8px;column-gap:8px}
+body.mob .cert dt{font-size:9.5px;letter-spacing:.2px;padding:6px 0 4px}
+body.mob .cert dd{font-size:14px;padding:4px 0}
+body.mob .cert dd.hex{font-size:12.5px;letter-spacing:0}
+body.mob .side{border-left:0;border-top:1px solid var(--line)}
+body.mob .tabs button{padding:7px 2px;font-size:11.5px;white-space:nowrap}
+body.mob .tabs button .k,body.mob .actions kbd,body.mob .reasons kbd,body.mob .actions .hint,body.mob #btn-cancel kbd{display:none}
+body.mob .side .panel{display:none}
+body.mob.sheet .side .panel{display:block;position:fixed;left:0;right:0;bottom:0;top:12vh;z-index:60;background:#0a1016;border-top:2px solid var(--green);border-radius:16px 16px 0 0;padding:14px 14px 30px;box-shadow:0 -20px 60px #000;max-height:none}
+body.mob.sheet .side::before{content:"";position:fixed;inset:0;background:#000a;z-index:59}
+body.mob.sheet .sheet-x{display:block;position:fixed;top:calc(12vh - 46px);right:10px;z-index:61;border-radius:999px;padding:8px 14px;font-weight:700;background:#0e151d;border:1px solid var(--line);color:#fff}
+body.mob .actions{padding:8px;gap:8px;flex-wrap:nowrap}
+body.mob .actions .btn{flex:1;min-width:0;font-size:16px;padding:13px 8px}
+body.mob .reasons{left:6px;right:6px;padding:10px}
+body.mob .reasons .rg{grid-template-columns:1fr;gap:6px}
+body.mob .reasons button{padding:11px 12px;font-size:15px}
+@media (max-height:720px){
+  body.mob .speech .who,body.mob .speech .note{display:none}
+  body.mob #visitor,body.mob #visitor svg{width:44px;height:52px}
+  body.mob .door{grid-template-columns:44px minmax(0,1fr)}
+  body.mob .addr .lbl{font-size:10px}
+  body.mob .tabs button{padding:5px 2px}
+  body.mob .actions .btn{padding:10px 8px}
+}
+body.mob .ex .row{grid-template-columns:1fr;gap:4px;font-size:13px;overflow-wrap:anywhere}
+body.mob #toast{left:8px;right:8px;transform:none;max-width:none}
 </style>
 </head>
 <body>
@@ -379,14 +448,14 @@ input.name:focus{outline:2px solid var(--green);outline-offset:1px}
     <span class="pill" id="hud-day">Tag 1</span>
     <span class="pill" id="hud-date" title="Im Spiel gilt dieses Datum – nicht das echte Datum">📅 <b></b> <small id="hud-date-hint"></small></span>
     <span class="pill timer" id="hud-timer">⏱ <b>3:00</b></span>
-    <span class="pill">Heute <b id="hud-score">0</b></span>
-    <span class="pill">Gesamt <b id="hud-total">0</b></span>
+    <span class="pill"><span class="q-long">Heute </span><span class="q-short">⭐</span><b id="hud-score">0</b></span>
+    <span class="pill p-total">Gesamt <b id="hud-total">0</b></span>
     <span class="pill leaks" title="Datenlecks (ab 3 ist der Tag verloren)">💥 Lecks <span></span><span></span><span></span></span>
     <span class="pill">🎫 <b id="hud-tickets">0</b></span>
     <span class="pill codepill hidden" id="hud-code" title="QR-Code zum Beitreten anzeigen">📱 <b></b></span>
     <span class="spacer"></span>
     <button class="btn small ghost" id="btn-mute2" aria-label="Ton an/aus">🔊</button>
-    <button class="btn small ghost" id="btn-quit">Schicht beenden</button>
+    <button class="btn small ghost" id="btn-quit"><span class="q-long">Schicht beenden</span><span class="q-short">✕</span></button>
   </header>
   <main class="gm">
     <div class="stage">
@@ -406,7 +475,8 @@ input.name:focus{outline:2px solid var(--green);outline-offset:1px}
           </div>
         </div>
       </div>
-      <div class="cards" id="cards"></div>
+      <div class="cswitch" id="cswitch"><button data-c="leaf" class="act">🪪 Server-Zertifikat</button><button data-c="inter">🏢 Intermediate</button></div>
+      <div class="cards" id="cards" data-show="leaf"></div>
     </div>
     <aside class="side">
       <div class="tabs" id="tabs">
@@ -415,6 +485,7 @@ input.name:focus{outline:2px solid var(--green);outline-offset:1px}
         <button data-tab="ts">🏛 Trust Store<span class="k">T</span></button>
         <button data-tab="crl">⛔ Sperrliste<span class="k">S</span></button>
       </div>
+      <button class="sheet-x" id="sheet-x">✕ Schließen</button>
       <div class="panel" id="panel"></div>
     </aside>
   </main>
@@ -3619,6 +3690,7 @@ function feedback(outcome, pts, r, v, reason) {
 
 /* ---------- Tagesende ---------- */
 function endDay(why) {
+  closeSheet();
   if (!D || !D.running) return;
   D.running = false; clearInterval(loopId); loopId = null; hideReasons(); closeOverlay(); $('#toast').innerHTML = '';
   const passed = (why === 'time' || why === 'done') && D.leaks < MAX_LEAKS && D.correct >= MIN_CORRECT;
@@ -3675,7 +3747,7 @@ function certHTML(c, role, mini) {
       <dt>Gültig ab</dt><dd>${dateFmt(c.nb, c.fmt.nb)}</dd>
       <dt>Gültig bis</dt><dd>${dateFmt(c.na, c.fmt.na)}</dd>
       <dt>Seriennummer</dt><dd class="hex">${esc(c.serial)}</dd>
-      <dt>Verwendungszweck</dt><dd>${esc(c.eku.join(', '))}</dd>
+      <dt>Verwendungs&shy;zweck</dt><dd>${esc(c.eku.join(', '))}</dd>
       <dt>Subject Key ID</dt><dd class="hex">${esc(c.ski)}</dd>
       <dt>Authority Key ID</dt><dd class="hex">${esc(c.aki)}</dd>
     </dl></div>`;
@@ -3695,7 +3767,9 @@ function renderVisitor(v, anim) {
   $('#addr-lock').textContent = '⏳';
   const who = v.tags.retry ? 'Eine bekannt wirkende Webseite' : 'Die Webseite sagt';
   $('#speech').innerHTML = `<span class="who">${who}${v.turbo ? ' (Turbo, halbe Geduld!)' : ''}:</span>„${esc(v.speech)}“<span class="note">Sprechblase ≠ Prüfkriterium</span>`;
+  if (anim) setCard('leaf');
   $('#cards').innerHTML = cardsHTML(v, false);
+  $('#cswitch').style.display = v.kind === 'jpg' ? 'none' : '';
   updateHUD();
 }
 function togglePuny() {
@@ -3711,7 +3785,27 @@ function renderTabs() {
     b.title = S.day < lockDay ? 'Wird an Tag ' + lockDay + ' freigeschaltet' : '';
   });
 }
-function setTab(t) { if (S.day < TOOLS[t]) return; S.tab = t; renderTabs(); renderPanel(); }
+function setTab(t, fromTap) {
+  if (S.day < TOOLS[t]) return;
+  if (document.body.classList.contains('mob')) {
+    const open = document.body.classList.contains('sheet');
+    if (open && S.tab === t && fromTap) { closeSheet(); return; }
+    document.body.classList.add('sheet');
+  }
+  S.tab = t; renderTabs(); renderPanel(); $('#panel').scrollTop = 0;
+}
+function closeSheet() { document.body.classList.remove('sheet'); }
+function setCard(c) {
+  $('#cards').dataset.show = c;
+  document.querySelectorAll('#cswitch button').forEach(b => b.classList.toggle('act', b.dataset.c === c));
+}
+function detectMobile() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const coarse = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
+  const mob = w < 700 || (coarse && Math.min(w, h) < 500);
+  document.body.classList.toggle('mob', mob);
+  if (!mob) closeSheet();
+}
 function renderPanel() {
   const P = $('#panel'); const ctx = D ? D.ctx : null; const t = S.tab;
   if (t === 'hb') {
@@ -3780,7 +3874,7 @@ function showEvent(type, cb) {
   tickerPush(E.ticker, 'alert', true);
   const box = $('#ovbox'); box.className = 'ovbox ' + E.kind;
   box.innerHTML = `<h3>${E.kind === 'call' ? '<span class="ring">📞</span> ' : '🚨 '}${esc(E.title)}</h3><p>${E.text}</p><div class="btnrow"><button class="btn primary" id="btn-ev">${esc(E.btn)} <kbd>Enter</kbd></button></div>`;
-  $('#overlay').classList.remove('hidden');
+  closeSheet(); $('#overlay').classList.remove('hidden');
   const done = () => { closeOverlay(); if (D) { D.paused = false; D.last = performance.now(); } cb(); };
   $('#btn-ev').onclick = done; overlayAction = done;
   setTimeout(() => { const b = $('#btn-ev'); if (b) b.focus(); }, 30);
@@ -4025,7 +4119,7 @@ function showCodeOverlay() {
   const was = D ? D.paused : false; if (D) D.paused = true;
   const box = $('#ovbox'); box.className = 'ovbox call';
   box.innerHTML = `<h3>📱 Beitreten</h3><div class="qrbox" style="max-width:300px">${qrSVG(joinUrl())}</div><div class="bigcode">${esc(CL.code)}</div><div class="joinurl">${esc(joinUrl())}</div><div class="btnrow"><button class="btn primary" id="btn-ev">Weiter <kbd>Enter</kbd></button></div>`;
-  $('#overlay').classList.remove('hidden');
+  closeSheet(); $('#overlay').classList.remove('hidden');
   const done = () => { closeOverlay(); if (D) { D.paused = was; D.last = performance.now(); } updateVoteBar(); };
   $('#btn-ev').onclick = done; overlayAction = done;
 }
@@ -4306,14 +4400,17 @@ $('#btn-quit').onclick = () => {
   D.paused = true; hideReasons();
   const box = $('#ovbox'); box.className = 'ovbox alert';
   box.innerHTML = '<h3>Schicht wirklich beenden?</h3><p>Der aktuelle Tag wird nicht gewertet. Sie kommen direkt zum Dienstzeugnis.</p><div class="btnrow"><button class="btn danger" id="q-yes">Ja, beenden</button><button class="btn" id="q-no">Weiterarbeiten <kbd>Esc</kbd></button></div>';
-  $('#overlay').classList.remove('hidden');
+  closeSheet(); $('#overlay').classList.remove('hidden');
   const resume = () => { closeOverlay(); D.paused = false; D.last = performance.now(); };
   overlayAction = resume;
   $('#q-no').onclick = resume;
   $('#q-yes').onclick = () => { closeOverlay(); $('#toast').innerHTML = ''; D.running = false; clearInterval(loopId); D.why = 'quit'; D.passed = false; renderEnd(); };
   setTimeout(() => $('#q-no').focus(), 30);
 };
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab, true));
+document.querySelectorAll('#cswitch button').forEach(b => b.onclick = () => setCard(b.dataset.c));
+$('#sheet-x').onclick = closeSheet;
+window.addEventListener('resize', detectMobile); detectMobile();
 $('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay' && overlayAction) overlayAction(); });
 
 document.addEventListener('keydown', e => {

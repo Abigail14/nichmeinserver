@@ -327,6 +327,14 @@ input.name:focus{outline:2px solid var(--green);outline-offset:1px}
 .pimg svg{width:100%;height:auto;display:block}
 .pbody p{margin:0;font-size:16.5px;line-height:1.5;text-align:justify;hyphens:auto}
 
+.combo h3{margin:0 0 6px}
+.combo p.muted{display:none}
+.combo .ts li{padding:3px 9px;margin-bottom:4px;border-radius:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:8px}
+.combo .ts li .n{font-size:13px}
+.combo .ts li .id{font-size:12.5px}
+.combo .crl{font-size:13.5px}
+.combo .crl li{padding:2px 8px}
+.csep{border:0;border-top:2px solid var(--line);margin:10px 0 8px}
 /* ---------- Handy-Layout (body.mob, per JS erkannt) ---------- */
 .cswitch,.sheet-x,.q-short{display:none}
 body.mob .q-long{display:none}body.mob .q-short{display:inline}
@@ -3781,7 +3789,7 @@ function togglePuny() {
 function renderTabs() {
   document.querySelectorAll('#tabs button').forEach(b => {
     const t = b.dataset.tab; const lockDay = TOOLS[t];
-    b.disabled = S.day < lockDay; b.classList.toggle('act', S.tab === t);
+    b.disabled = S.day < lockDay; b.classList.toggle('act', S.tab === t || (combinedTools() && (S.tab === 'ts' || S.tab === 'crl') && (t === 'ts' || t === 'crl')));
     b.title = S.day < lockDay ? 'Wird an Tag ' + lockDay + ' freigeschaltet' : '';
   });
 }
@@ -3803,8 +3811,10 @@ function detectMobile() {
   const w = window.innerWidth, h = window.innerHeight;
   const coarse = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
   const mob = w < 700 || (coarse && Math.min(w, h) < 500);
+  const was = document.body.classList.contains('mob');
   document.body.classList.toggle('mob', mob);
   if (!mob) closeSheet();
+  if (was !== mob && typeof D !== 'undefined' && D && S.screen === 'scr-game') { renderTabs(); renderPanel(); }
 }
 function renderPanel() {
   const P = $('#panel'); const ctx = D ? D.ctx : null; const t = S.tab;
@@ -3824,14 +3834,23 @@ function renderPanel() {
       <div class="muted">= ${C.fmtDate(ctx.now, 'iso').split(' ')[0]}</div><div class="tm">${C.fmtTime(ctx.now)} Uhr</div></div>
       <div style="margin-top:10px;text-align:center" class="mono">${mn} ${y}</div><div class="cal">${cal}</div>
       <p class="muted" style="font-size:13px">2028 ist ein Schaltjahr – den 29.02. gibt es wirklich. Die Uhrzeit bleibt während der Schicht stehen (${C.fmtTime(ctx.now)}).</p>`;
+  } else if ((t === 'ts' || t === 'crl') && combinedTools()) {
+    P.innerHTML = `<div class="combo">${tsHTML(ctx, true)}<hr class="csep">${crlHTML(ctx, true)}</div>`;
   } else if (t === 'ts') {
+    P.innerHTML = tsHTML(ctx, false);
+  } else if (t === 'crl') {
+    P.innerHTML = crlHTML(ctx, false);
+  }
+}
+function combinedTools() { return !document.body.classList.contains('mob') && S.day >= TOOLS.crl; }
+function tsHTML(ctx, combo) {
     const list = ctx.trustStore.map(r => `<li><div class="n">${esc(r.name)}${r.isNew ? '<span class="badge new">NEU</span>' : ''}${r.company ? '<span class="badge firm">FIRMA</span>' : ''}</div><div class="id">${esc(r.ski)}</div></li>`).join('');
     const rem = ctx.removed.map(r => `<li class="rm"><div class="n">${esc(r.name)}</div><div class="id">${esc(r.ski)}</div><span class="badge rm">ENTFERNT</span> <span class="muted" style="font-size:12px">${esc(r.why)}</span></li>`).join('');
-    P.innerHTML = `<h3>🏛 Trust Store (Root-CAs)</h3><p class="muted" style="margin-top:0;font-size:13px">Name <b>und</b> Key ID müssen zur „Authority Key ID“ des Intermediates passen.</p><ul class="ts">${list}${rem}</ul>`;
-  } else if (t === 'crl') {
+    return `<h3>🏛 Trust Store (Root-CAs)</h3><p class="muted" style="margin-top:0;font-size:13px">Name <b>und</b> Key ID müssen zur „Authority Key ID“ des Intermediates passen.</p><ul class="ts">${list}${rem}</ul>`;
+}
+function crlHTML(ctx, combo) {
     const nw = ctx.newCrl || [];
-    P.innerHTML = `<h3>⛔ Sperrliste (CRL)</h3><p class="muted" style="margin-top:0;font-size:13px">Gesperrte Seriennummern. Zeichen für Zeichen vergleichen!</p><ul class="crl">${ctx.crl.map(s => `<li class="${nw.indexOf(s) >= 0 ? 'nw' : ''}">${esc(s)}${nw.indexOf(s) >= 0 ? '<span class="badge new">NEU</span>' : ''}</li>`).join('')}</ul>`;
-  }
+    return `<h3>⛔ Sperrliste (CRL)</h3><p class="muted" style="margin-top:0;font-size:13px">Gesperrte Seriennummern. Zeichen für Zeichen vergleichen!</p><ul class="crl">${ctx.crl.map(s => `<li class="${nw.indexOf(s) >= 0 ? 'nw' : ''}">${esc(s)}${nw.indexOf(s) >= 0 ? '<span class="badge new">NEU</span>' : ''}</li>`).join('')}</ul>`;
 }
 
 /* ---------- Ablehnungsgründe ---------- */
